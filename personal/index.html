@@ -20,9 +20,9 @@
   <main id="personal">
     <div class="panel-inner personal-file">
       <!--
-        CURRENTLY — edit reading in this block only.
-        Reading is the title on the Goodreads currently-reading shelf that
-        passion/reading.html loads.
+        CURRENTLY. Reading loads the first title on the currently-reading
+        shelf in /passion/books.json, the export passion/reading.html loads.
+        The "reading" value below is only the fallback if that fails.
         Playing is not stored here. It loads the first game from the same
         Steam shelf as passion/video-games.html Recently played
         (https://steam-shelves.navarreval.workers.dev?shelf=recent&count=12).
@@ -421,6 +421,26 @@
             if (now[key]) el.textContent = now[key];
           });
         } catch (err) {}
+      }
+
+      // Reading: first title on the currently-reading shelf of the same
+      // export passion/reading.html loads. The JSON block above is the
+      // fallback when the export is missing or that shelf is empty.
+      var readingNow = document.querySelector('[data-now="reading"]');
+      if (readingNow) {
+        fetch("/passion/books.json", { cache: "no-cache" })
+          .then(function (res) {
+            if (!res.ok) throw new Error(String(res.status));
+            return res.json();
+          })
+          .then(function (data) {
+            var shelf = data && data.shelves && data.shelves["currently-reading"];
+            var book = Array.isArray(shelf) ? shelf[0] : null;
+            if (book && typeof book.title === "string" && book.title) {
+              readingNow.textContent = book.title;
+            }
+          })
+          .catch(function () {});
       }
 
       var grid = document.getElementById("yt-grid");

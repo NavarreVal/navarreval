@@ -4,7 +4,7 @@ Third-party and notable images on navarreval.com, with source and license status
 Images not listed here are the site owner's own photos, screenshots, or graphics.
 Nothing has been deleted or replaced; open items are marked **source unknown**.
 
-Last updated October 21, 2026.
+Last updated December 4, 2026.
 
 ## Church media
 
@@ -31,6 +31,12 @@ Last updated October 21, 2026.
 | `images/passion/teaching/wgu-logo.jpg`, `images/timeline/wgu00.jpg`, `images/timeline/wgu01.jpg`, `images/timeline/display/wgu01.*` | Western Governors University | Trademark of its owner; used to identify a school. |
 | `images/timeline/GWHS-logo.jpg`, other employer/school logos in `images/timeline/` (e.g. `usu*`, `ihc*`, `CSM.png`, `CSPO.png`, `A-CSM.png`) | Respective owners | Trademarks of their owners; nominative use. |
 | `images/passion/nas/icons/*.svg`, `images/icons/*.svg` | Respective projects/companies | Trademarks of their owners; nominative use. |
+
+## Game store art
+
+| File | Used on | Source | Status |
+|---|---|---|---|
+| `images/passion/video-games/no-asteroids-header.jpg` | `passion/video-games.html` | Official Steam store header for No Asteroids (app 5527800), from the Steam store API `header_image` for [its store page](https://store.steampowered.com/app/5527800/), downloaded December 4, 2026 | © its developer/publisher. Shown to identify the game, linked to its store page. Steam serves this art only at a hashed path, so the shelf's usual unhashed URLs 404. |
 
 ## Stock images
 
