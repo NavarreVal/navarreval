@@ -314,6 +314,9 @@
       .wrapped-row.has-player .wrapped-card { flex: none; width: 62%; }
       .wrapped-row.has-player .wrapped-card.wide { width: 100%; }
       .wrapped-row.has-player .wrapped-embed { flex: none; width: 100%; align-self: stretch; }
+      /* Two square tiles: side by side at half width, the player full width below. */
+      .wrapped-row.has-player.two-tiles { flex-direction: row; flex-wrap: wrap; }
+      .wrapped-row.has-player.two-tiles .wrapped-card { width: calc((100% - 1rem) / 2); }
     }
     .music-footer {
       display: flex;
@@ -840,6 +843,10 @@
         /* A row with an image gets its player inline, as part of the row. */
         if (embedId) {
           row.classList.add("has-player");
+          /* Two square tiles sit side by side on phones, player below. */
+          if (cards.length === 2 && cards.every(function (c) { return c.ratio === "1 / 1" && !c.wide; })) {
+            row.classList.add("two-tiles");
+          }
           row.append(wrappedEmbed(entry.year, embedId));
         }
         block.append(row);
