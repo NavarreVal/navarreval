@@ -503,7 +503,9 @@
        Files live in /images/passion/music/wrapped/<year>/ and are named
        <NN>-<type>, where NN is the type's position above (01-summary,
        02-top-songs, ...). A second card of the same type is <NN>-<type>-2.
-       Extras are 06-<slug>, 07-<slug>, ... in extras order. Each file has -540 and full
+       Extras are 06-<slug>, 07-<slug>, ... in extras order. The one exception
+       to the order is "lead": cards CAPT asked to put first in line
+       (00-cover, 00-story); they render before everything else. Each file has -540 and full
        (1080 wide) copies in AVIF, WebP, and JPEG.
        To add a year: drop its files in that folder, then add one entry below.
        A card value is true (default alt text), a string (alt text), an
@@ -548,6 +550,7 @@
         year: 2024,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1FoTg35WTWZ2hy",
         embed: true,
+        lead: [["cover", { fullAlt: "2024 Spotify Wrapped cover", ratio: "1 / 1" }]],
         cards: {
           "summary": { alt: "my year summary, 27,669 minutes listened", ratio: "1 / 1" }
         }
@@ -591,6 +594,7 @@
       {
         year: 2020,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1EM2EKiRa51BRQ",
+        lead: [["story", { fullAlt: "2020 Spotify Wrapped story card" }]],
         cards: {
           "top-songs": true,
           "top-artists": [true, "my top artist of the year"]
@@ -613,25 +617,19 @@
         year: 2018,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1Ejfw6Lb87FzbF",
         embed: true,
-        cards: {
-          "top-songs": { fullAlt: "2018 Spotify Wrapped cover", ratio: "1 / 1" }
-        }
+        lead: [["cover", { fullAlt: "2018 Spotify Wrapped cover", ratio: "1 / 1" }]]
       },
       {
         year: 2017,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1E9RbbUw9DxWSg",
         embed: true,
-        cards: {
-          "top-songs": { fullAlt: "2017 Spotify Wrapped cover", ratio: "1 / 1" }
-        }
+        lead: [["cover", { fullAlt: "2017 Spotify Wrapped cover", ratio: "1 / 1" }]]
       },
       {
         year: 2016,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1CyY0f35PcDmD0",
         embed: true,
-        cards: {
-          "top-songs": { fullAlt: "2016 Spotify Wrapped cover", ratio: "1 / 1" }
-        }
+        lead: [["cover", { fullAlt: "2016 Spotify Wrapped cover", ratio: "1 / 1" }]]
       }
     ];
 
@@ -645,6 +643,14 @@
     function wrappedCards(entry) {
       const cards = entry.cards || {};
       const out = [];
+      /* Lead cards: CAPT's explicit "first in line" picks (the year's Top
+         Songs playlist cover or story card). Files are 00-<slug>, so they
+         sort first, and they render ahead of the canonical order. */
+      (entry.lead || []).forEach(function (lead, k) {
+        const spec = wrappedCardSpec(lead[1], lead[0].replace(/-/g, " "));
+        spec.stem = "00-" + lead[0] + (k ? "-" + (k + 1) : "");
+        out.push(spec);
+      });
       WRAPPED_TYPES.forEach(function (type, i) {
         const value = cards[type[0]];
         if (!value) return;
