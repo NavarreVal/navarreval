@@ -154,18 +154,51 @@
       color: #8a8a8a;
     }
     .music-note a { color: var(--gold); }
-    /* Spotify Wrapped: 9:16 share cards, one row per year. */
+    /* Spotify Wrapped: share cards, one compact row per year. Rows keep a
+       five-column card width, so a year with fewer cards stays left-aligned. */
     .wrapped-year + .wrapped-year { margin-top: 1.8rem; }
+    .wrapped-year-head {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin: 0 0 0.9rem;
+    }
     .wrapped-year h3 {
       font-size: 0.95rem;
       letter-spacing: 0.14em;
       color: #ddd;
       font-weight: 600;
-      margin: 0 0 0.9rem;
+      margin: 0;
+    }
+    .wrapped-year.links-only + .wrapped-year.links-only { margin-top: 0.7rem; }
+    .wrapped-year.links-only .wrapped-year-head { margin: 0; }
+    .wrapped-playlist {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0.3rem 0.7rem;
+      border: 1px solid rgba(61, 255, 122, 0.42);
+      background: rgba(6, 22, 14, 0.72);
+      color: #e9fff2;
+      font-family: "Cascadia Mono", "JetBrains Mono", ui-monospace, "SFMono-Regular", "Segoe UI Mono", Menlo, Consolas, monospace;
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      line-height: 1.1;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .wrapped-playlist:hover,
+    .wrapped-playlist:focus-visible {
+      background: #3dff7a;
+      border-color: #3dff7a;
+      color: #04210f;
+      font-weight: 700;
     }
     .wrapped-row {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: start;
       gap: 1rem;
     }
     .wrapped-card {
@@ -178,9 +211,13 @@
       cursor: zoom-in;
       aspect-ratio: 9 / 16;
     }
+    /* A landscape card (2019) spans two card widths so it stays legible. */
+    .wrapped-card.wide { grid-column: span 2; }
     .wrapped-card:hover { border-color: #8a7030; }
     .wrapped-card:focus-visible,
-    .lightbox-nav:focus-visible {
+    .wrapped-playlist:focus-visible,
+    .lightbox-nav:focus-visible,
+    .lightbox-close:focus-visible {
       outline: 2px solid var(--gold);
       outline-offset: 3px;
     }
@@ -191,10 +228,9 @@
       height: 100%;
     }
     .wrapped-card img { object-fit: cover; }
-    .lightbox-nav {
+    .lightbox-nav,
+    .lightbox-close {
       position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
       width: 2.75rem;
       height: 2.75rem;
       border-radius: 50%;
@@ -205,20 +241,26 @@
       line-height: 1;
       cursor: pointer;
     }
+    .lightbox-nav { top: 50%; transform: translateY(-50%); }
     .lightbox-prev { left: 1rem; }
     .lightbox-next { right: 1rem; }
+    .lightbox-close { top: 1rem; right: 1rem; font-size: 1.5rem; }
+    .lightbox-nav[hidden] { display: none; }
     /* Phones: a swipe row showing about one and a half cards. */
     @media (max-width: 700px) {
       .wrapped-row {
-        grid-template-columns: none;
-        grid-auto-flow: column;
-        grid-auto-columns: 62%;
+        display: flex;
+        align-items: flex-start;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         -webkit-overflow-scrolling: touch;
         padding-bottom: 0.6rem;
       }
-      .wrapped-card { scroll-snap-align: start; }
+      .wrapped-card {
+        flex: 0 0 62%;
+        scroll-snap-align: start;
+      }
+      .wrapped-card.wide { flex-basis: 100%; }
     }
     .music-footer {
       display: flex;
@@ -294,6 +336,7 @@
   </div>
 
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Spotify Wrapped card">
+    <button type="button" class="lightbox-close" aria-label="Close">×</button>
     <button type="button" class="lightbox-nav lightbox-prev" aria-label="Previous card">‹</button>
     <img src="" alt="" class="lightbox-image">
     <button type="button" class="lightbox-nav lightbox-next" aria-label="Next card">›</button>
@@ -399,13 +442,18 @@
 
     /* Spotify Wrapped. Newest year shows first. Cards always render in this
        canonical order, whatever order a year lists them in:
-         1 summary, 2 top-songs, 3 top-artists, 4 top-albums, 5 top-playlists.
+         1 summary, 2 top-songs, 3 top-artists, 4 top-albums, 5 top-playlists,
+       then any extras (cards that fit none of the five) in listed order.
        Files live in /images/passion/music/wrapped/<year>/ and are named
        <NN>-<type>, where NN is the type's position above (01-summary,
-       02-top-songs, ...), with -540 and full (1080x1920) copies in AVIF,
-       WebP, and JPEG. To add a year: drop its files in that folder, then add
-       one entry below. A card value of true uses the default alt text; a
-       string replaces it. Leave a type out if that year has no such card. */
+       02-top-songs, ...). A second card of the same type is <NN>-<type>-2.
+       Extras are 06-<slug>, 07-<slug>, ... Each file has -540 and full
+       (1080 wide) copies in AVIF, WebP, and JPEG.
+       To add a year: drop its files in that folder, then add one entry below.
+       A card value is true (default alt text), a string (alt text), an
+       object { alt, ratio, wide } for a card that is not 9:16, or an array
+       of those for several cards of one type. Leave out a type the year
+       lacks. A year with no images lists only its playlist (cards omitted). */
     const WRAPPED_TYPES = [
       ["summary", "my year summary"],
       ["top-songs", "my top songs"],
@@ -417,6 +465,7 @@
     const WRAPPED = [
       {
         year: 2026,
+        playlist: "https://open.spotify.com/playlist/37i9dQZEVXgPyBRYLcjjIj",
         cards: {
           "summary": "my year summary, 24,946 minutes listened, top genre Grunge",
           "top-songs": true,
@@ -424,8 +473,94 @@
           "top-albums": true,
           "top-playlists": true
         }
-      }
+      },
+      {
+        year: 2025,
+        playlist: "https://open.spotify.com/playlist/37i9dQZEVXd9PwYFexXx2x",
+        cards: {
+          "summary": [
+            "my year summary, 20,947 minutes listened, top genre Alternative Country",
+            "my top genres"
+          ],
+          "top-songs": true,
+          "top-artists": true,
+          "top-albums": true
+        }
+      },
+      {
+        year: 2024,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1FoTg35WTWZ2hy",
+        cards: {
+          "summary": { alt: "my year summary, 27,669 minutes listened", ratio: "1 / 1" }
+        }
+      },
+      {
+        year: 2023,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1FabQ95Bw0IkYE",
+        cards: {
+          "summary": "my year summary, 31,070 minutes listened, top genre Rock",
+          "top-songs": [true, "my top song of the year"],
+          "top-artists": true
+        },
+        extras: [["top-podcasts", "my top podcasts"]]
+      },
+      {
+        year: 2022,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1F0sijgNaJdgit",
+        cards: {
+          "summary": [
+            "my year summary, 41,159 minutes listened, top genre Rock",
+            "my top genres"
+          ],
+          "top-songs": true,
+          "top-artists": true
+        },
+        extras: [["listening-personality", "my listening personality, The Time Traveler"]]
+      },
+      {
+        year: 2021,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1EUMDoJuT8yJsl",
+        cards: {
+          "summary": [
+            "my year summary, 49,054 minutes listened, top genre Alternative metal",
+            "my top genres"
+          ],
+          "top-songs": true,
+          "top-artists": true
+        },
+        extras: [["top-podcasts", "my top podcasts"]]
+      },
+      {
+        year: 2020,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1EM2EKiRa51BRQ",
+        cards: {
+          "summary": "my top genres",
+          "top-songs": true,
+          "top-artists": [true, "my top artist of the year"]
+        }
+      },
+      {
+        year: 2019,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1Et96mqwstXYBa",
+        cards: {
+          "summary": {
+            alt: "my 2019 and decade summaries, 36,704 minutes listened in 2019, top genre Pop",
+            ratio: "1080 / 502",
+            wide: true
+          }
+        }
+      },
+      { year: 2018, playlist: "https://open.spotify.com/playlist/37i9dQZF1Ejfw6Lb87FzbF" },
+      { year: 2017, playlist: "https://open.spotify.com/playlist/37i9dQZF1E9RbbUw9DxWSg" },
+      { year: 2016, playlist: "https://open.spotify.com/playlist/37i9dQZF1CyY0f35PcDmD0" }
     ];
+
+    function wrappedCardSpec(value, fallbackAlt) {
+      if (value && typeof value === "object") {
+        return { alt: value.alt || fallbackAlt, ratio: value.ratio || "", wide: !!value.wide };
+      }
+      return { alt: typeof value === "string" ? value : fallbackAlt, ratio: "", wide: false };
+    }
 
     function wrappedCards(entry) {
       const cards = entry.cards || {};
@@ -433,43 +568,85 @@
       WRAPPED_TYPES.forEach(function (type, i) {
         const value = cards[type[0]];
         if (!value) return;
-        const stem = String(i + 1).padStart(2, "0") + "-" + type[0];
-        out.push([stem, typeof value === "string" ? value : type[1]]);
+        const list = Array.isArray(value) ? value : [value];
+        const prefix = String(i + 1).padStart(2, "0") + "-" + type[0];
+        list.forEach(function (one, k) {
+          const spec = wrappedCardSpec(one, type[1]);
+          spec.stem = prefix + (k ? "-" + (k + 1) : "");
+          out.push(spec);
+        });
+      });
+      (entry.extras || []).forEach(function (extra, k) {
+        const spec = wrappedCardSpec(extra[1], extra[0].replace(/-/g, " "));
+        spec.stem = String(WRAPPED_TYPES.length + 1 + k).padStart(2, "0") + "-" + extra[0];
+        out.push(spec);
       });
       return out;
     }
 
-    const wrappedShots = [];
-    let wrappedCurrent = 0;
+    function spotifyUrl(value) {
+      const safe = httpUrl(value);
+      if (!safe) return "";
+      const url = new URL(safe);
+      if (url.hostname !== "open.spotify.com") return "";
+      url.search = "";
+      url.hash = "";
+      return url.href;
+    }
+
     const lightbox = document.getElementById("lightbox");
     const lightboxImg = lightbox.querySelector("img.lightbox-image");
+    const lightboxPrev = lightbox.querySelector(".lightbox-prev");
+    const lightboxNext = lightbox.querySelector(".lightbox-next");
+    const lightboxClose = lightbox.querySelector(".lightbox-close");
+    let wrappedSet = [];
+    let wrappedCurrent = 0;
+    let wrappedOpener = null;
 
-    function openWrapped(index) {
-      wrappedCurrent = (index + wrappedShots.length) % wrappedShots.length;
-      const shot = wrappedShots[wrappedCurrent];
+    function showWrapped(index) {
+      wrappedCurrent = (index + wrappedSet.length) % wrappedSet.length;
+      const shot = wrappedSet[wrappedCurrent];
       lightboxImg.src = shot.full;
       lightboxImg.alt = shot.alt;
+    }
+
+    /* The lightbox steps through the clicked year's cards, in order. */
+    function openWrapped(set, index, opener) {
+      wrappedSet = set;
+      wrappedOpener = opener || null;
+      const many = set.length > 1;
+      lightboxPrev.hidden = !many;
+      lightboxNext.hidden = !many;
+      showWrapped(index);
       lightbox.classList.add("active");
+      /* The lightbox fades in from visibility: hidden, so focus once it shows. */
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { lightboxClose.focus(); });
+      });
     }
 
     function closeWrapped() {
+      if (!lightbox.classList.contains("active")) return;
       lightbox.classList.remove("active");
       lightboxImg.src = "";
       lightboxImg.alt = "";
+      if (wrappedOpener) wrappedOpener.focus();
+      wrappedOpener = null;
     }
 
-    function wrappedCard(year, stem, label) {
-      const base = "/images/passion/music/wrapped/" + year + "/" + stem;
-      const alt = year + " Spotify Wrapped: " + label;
-      const index = wrappedShots.length;
-      wrappedShots.push({ full: base + ".jpg", alt: alt });
+    function wrappedCard(year, spec, set) {
+      const base = "/images/passion/music/wrapped/" + year + "/" + spec.stem;
+      const alt = year + " Spotify Wrapped: " + spec.alt;
+      const index = set.length;
+      set.push({ full: base + ".jpg", alt: alt });
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "wrapped-card";
+      btn.className = "wrapped-card" + (spec.wide ? " wide" : "");
+      if (spec.ratio) btn.style.aspectRatio = spec.ratio;
       btn.setAttribute("aria-label", "Open " + alt);
       const picture = document.createElement("picture");
-      const sizes = "(max-width: 700px) 62vw, 200px";
+      const sizes = spec.wide ? "(max-width: 700px) 100vw, 400px" : "(max-width: 700px) 62vw, 200px";
       [["avif", "image/avif"], ["webp", "image/webp"]].forEach(function (pair) {
         const source = document.createElement("source");
         source.type = pair[1];
@@ -481,46 +658,77 @@
       img.src = base + "-540.jpg";
       img.srcset = base + "-540.jpg 540w, " + base + ".jpg 1080w";
       img.sizes = sizes;
-      img.width = 540;
-      img.height = 960;
       img.loading = "lazy";
       img.decoding = "async";
       img.alt = alt;
       picture.append(img);
       btn.append(picture);
-      btn.addEventListener("click", function () { openWrapped(index); });
+      btn.addEventListener("click", function () { openWrapped(set, index, btn); });
       return btn;
     }
 
     const wrappedYears = document.querySelector("#spotify-wrapped .wrapped-years");
     WRAPPED.slice().sort(function (a, b) { return b.year - a.year; }).forEach(function (entry) {
+      const cards = wrappedCards(entry);
       const block = document.createElement("div");
-      block.className = "wrapped-year";
+      block.className = "wrapped-year" + (cards.length ? "" : " links-only");
+      const head = document.createElement("div");
+      head.className = "wrapped-year-head";
       const label = document.createElement("h3");
       label.textContent = String(entry.year);
-      const row = document.createElement("div");
-      row.className = "wrapped-row";
-      wrappedCards(entry).forEach(function (card) {
-        row.append(wrappedCard(entry.year, card[0], card[1]));
-      });
-      block.append(label, row);
+      head.append(label);
+      const playlist = spotifyUrl(entry.playlist);
+      if (playlist) {
+        const link = document.createElement("a");
+        link.className = "wrapped-playlist";
+        link.href = playlist;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Playlist";
+        link.setAttribute("aria-label", entry.year + " Wrapped playlist on Spotify (opens in a new tab)");
+        head.append(link);
+      }
+      block.append(head);
+      if (cards.length) {
+        const row = document.createElement("div");
+        row.className = "wrapped-row";
+        const set = [];
+        cards.forEach(function (spec) {
+          row.append(wrappedCard(entry.year, spec, set));
+        });
+        block.append(row);
+      }
       wrappedYears.append(block);
     });
 
-    lightbox.addEventListener("click", closeWrapped);
-    lightbox.querySelector(".lightbox-prev").addEventListener("click", function (e) {
-      e.stopPropagation();
-      openWrapped(wrappedCurrent - 1);
+    lightbox.addEventListener("click", function (e) {
+      if (e.target === lightbox || e.target === lightboxImg) closeWrapped();
     });
-    lightbox.querySelector(".lightbox-next").addEventListener("click", function (e) {
+    lightboxClose.addEventListener("click", function (e) {
       e.stopPropagation();
-      openWrapped(wrappedCurrent + 1);
+      closeWrapped();
+    });
+    lightboxPrev.addEventListener("click", function (e) {
+      e.stopPropagation();
+      showWrapped(wrappedCurrent - 1);
+    });
+    lightboxNext.addEventListener("click", function (e) {
+      e.stopPropagation();
+      showWrapped(wrappedCurrent + 1);
     });
     document.addEventListener("keydown", function (e) {
       if (!lightbox.classList.contains("active")) return;
-      if (e.key === "Escape") closeWrapped();
-      if (e.key === "ArrowRight") { e.preventDefault(); openWrapped(wrappedCurrent + 1); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); openWrapped(wrappedCurrent - 1); }
+      if (e.key === "Escape") { e.preventDefault(); closeWrapped(); return; }
+      if (e.key === "ArrowRight" && wrappedSet.length > 1) { e.preventDefault(); showWrapped(wrappedCurrent + 1); }
+      if (e.key === "ArrowLeft" && wrappedSet.length > 1) { e.preventDefault(); showWrapped(wrappedCurrent - 1); }
+      if (e.key === "Tab") {
+        /* Keep focus on the lightbox controls while it is open. */
+        const stops = [lightboxClose, lightboxPrev, lightboxNext].filter(function (el) { return !el.hidden; });
+        const at = stops.indexOf(document.activeElement);
+        e.preventDefault();
+        const next = at === -1 ? 0 : (at + (e.shiftKey ? -1 : 1) + stops.length) % stops.length;
+        stops[next].focus();
+      }
     });
 
     document.documentElement.classList.add("page-slide");
