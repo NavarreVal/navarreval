@@ -78,5 +78,5 @@
     "</header>"
   );
 
-  document.write('<script src="/js/ui-extras.js?v=1" defer></' + "script>");
+  document.write('<script src="/js/ui-extras.js?v=2" defer></' + "script>");
 })();

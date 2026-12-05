@@ -427,13 +427,21 @@
     if (typeof IntersectionObserver !== "function") return;
     var nodes = document.querySelectorAll(REVEAL);
     if (!nodes.length) return;
+    var SHOW = 0.14;
     var watcher = new IntersectionObserver(function (entries) {
       for (var i = 0; i < entries.length; i += 1) {
-        if (!entries[i].isIntersecting) continue;
-        entries[i].target.classList.add("is-in");
-        watcher.unobserve(entries[i].target);
+        var entry = entries[i];
+        if (!entry.isIntersecting) continue;
+        /* An element taller than the screen / SHOW can never be 14% visible
+           (the music page's Wrapped section on a phone), so it shows as soon
+           as it enters instead of staying hidden. */
+        var viewH = entry.rootBounds ? entry.rootBounds.height : window.innerHeight;
+        var tooTall = entry.boundingClientRect.height * SHOW > viewH;
+        if (entry.intersectionRatio < SHOW && !tooTall) continue;
+        entry.target.classList.add("is-in");
+        watcher.unobserve(entry.target);
       }
-    }, { threshold: 0.14, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: [0, SHOW], rootMargin: "0px 0px -6% 0px" });
     for (var n = 0; n < nodes.length; n += 1) watcher.observe(nodes[n]);
   }
 })();
