@@ -195,6 +195,49 @@
       color: #04210f;
       font-weight: 700;
     }
+    .wrapped-embed {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 600px;
+      height: 152px;
+      margin-top: 0.9rem;
+      border: 1px solid #2a3d4a;
+      border-radius: 12px;
+      background: #0b0f14;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.7rem;
+      padding: 0 1.1rem;
+    }
+    .wrapped-year-head + .wrapped-embed { margin-top: 0; }
+    .wrapped-embed.loaded {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      display: block;
+    }
+    .wrapped-embed iframe {
+      display: block;
+      width: 100%;
+      height: 152px;
+      border: 0;
+    }
+    /* Inline player: three card widths beside the row's image(s). */
+    .wrapped-row .wrapped-embed {
+      grid-column: span 3;
+      align-self: center;
+      max-width: none;
+      margin-top: 0;
+    }
+    .wrapped-embed-note {
+      margin: 0;
+      color: #8a8a8a;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+    button.wrapped-playlist { cursor: pointer; }
     .wrapped-row {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -261,6 +304,16 @@
         scroll-snap-align: start;
       }
       .wrapped-card.wide { flex-basis: 100%; }
+      /* With an inline player, stack: image, then the player at full width. */
+      .wrapped-row.has-player {
+        flex-direction: column;
+        overflow-x: visible;
+        scroll-snap-type: none;
+        padding-bottom: 0;
+      }
+      .wrapped-row.has-player .wrapped-card { flex: none; width: 62%; }
+      .wrapped-row.has-player .wrapped-card.wide { width: 100%; }
+      .wrapped-row.has-player .wrapped-embed { flex: none; width: 100%; align-self: stretch; }
     }
     .music-footer {
       display: flex;
@@ -450,13 +503,18 @@
        Files live in /images/passion/music/wrapped/<year>/ and are named
        <NN>-<type>, where NN is the type's position above (01-summary,
        02-top-songs, ...). A second card of the same type is <NN>-<type>-2.
-       Extras are 06-<slug>, 07-<slug>, ... in extras order. Each file has -540 and full
+       Extras are 06-<slug>, 07-<slug>, ... in extras order. The one exception
+       to the order is "lead": cards CAPT asked to put first in line
+       (00-cover, 00-story); they render before everything else. Each file has -540 and full
        (1080 wide) copies in AVIF, WebP, and JPEG.
        To add a year: drop its files in that folder, then add one entry below.
        A card value is true (default alt text), a string (alt text), an
-       object { alt, ratio, wide } for a card that is not 9:16, or an array
+       object { alt, fullAlt, ratio, wide } for a card that is not 9:16, or an array
        of those for several cards of one type. Leave out a type the year
-       lacks. A year with no images lists only its playlist (cards omitted). */
+       lacks. A year with no images lists only its playlist (cards omitted).
+       embed: true adds a click-to-load Spotify player for the year's playlist;
+       a playlist ID string embeds that ID instead. No request goes to Spotify
+       until the visitor clicks "Load Spotify player". */
     const WRAPPED_TYPES = [
       ["summary", "my year summary"],
       ["top-songs", "my top songs"],
@@ -491,6 +549,8 @@
       {
         year: 2024,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1FoTg35WTWZ2hy",
+        embed: true,
+        lead: [["cover", { fullAlt: "2024 Spotify Wrapped cover", ratio: "1 / 1" }]],
         cards: {
           "summary": { alt: "my year summary, 27,669 minutes listened", ratio: "1 / 1" }
         }
@@ -507,7 +567,7 @@
       },
       {
         year: 2022,
-        playlist: "https://open.spotify.com/playlist/37i9dQZF1F0sijgNaJdgit",
+        playlist: "https://open.spotify.com/playlist/5Rg6eSgZTPTmgnbobovVAE",
         cards: {
           "summary": "my year summary, 41,159 minutes listened, top genre Rock",
           "top-songs": true,
@@ -520,7 +580,7 @@
       },
       {
         year: 2021,
-        playlist: "https://open.spotify.com/playlist/37i9dQZF1EUMDoJuT8yJsl",
+        playlist: "https://open.spotify.com/playlist/0RGscw9ke28PJEDhn0AQFN",
         cards: {
           "summary": "my year summary, 49,054 minutes listened, top genre Alternative metal",
           "top-songs": true,
@@ -534,6 +594,7 @@
       {
         year: 2020,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1EM2EKiRa51BRQ",
+        lead: [["story", { fullAlt: "2020 Spotify Wrapped story card" }]],
         cards: {
           "top-songs": true,
           "top-artists": [true, "my top artist of the year"]
@@ -543,6 +604,7 @@
       {
         year: 2019,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1Et96mqwstXYBa",
+        embed: true,
         cards: {
           "summary": {
             alt: "my 2019 and decade summaries, 36,704 minutes listened in 2019, top genre Pop",
@@ -551,14 +613,29 @@
           }
         }
       },
-      { year: 2018, playlist: "https://open.spotify.com/playlist/37i9dQZF1Ejfw6Lb87FzbF" },
-      { year: 2017, playlist: "https://open.spotify.com/playlist/37i9dQZF1E9RbbUw9DxWSg" },
-      { year: 2016, playlist: "https://open.spotify.com/playlist/37i9dQZF1CyY0f35PcDmD0" }
+      {
+        year: 2018,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1Ejfw6Lb87FzbF",
+        embed: true,
+        lead: [["cover", { fullAlt: "2018 Spotify Wrapped cover", ratio: "1 / 1" }]]
+      },
+      {
+        year: 2017,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1E9RbbUw9DxWSg",
+        embed: true,
+        lead: [["cover", { fullAlt: "2017 Spotify Wrapped cover", ratio: "1 / 1" }]]
+      },
+      {
+        year: 2016,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1CyY0f35PcDmD0",
+        embed: true,
+        lead: [["cover", { fullAlt: "2016 Spotify Wrapped cover", ratio: "1 / 1" }]]
+      }
     ];
 
     function wrappedCardSpec(value, fallbackAlt) {
       if (value && typeof value === "object") {
-        return { alt: value.alt || fallbackAlt, ratio: value.ratio || "", wide: !!value.wide };
+        return { alt: value.alt || fallbackAlt, fullAlt: value.fullAlt || "", ratio: value.ratio || "", wide: !!value.wide };
       }
       return { alt: typeof value === "string" ? value : fallbackAlt, ratio: "", wide: false };
     }
@@ -566,6 +643,14 @@
     function wrappedCards(entry) {
       const cards = entry.cards || {};
       const out = [];
+      /* Lead cards: CAPT's explicit "first in line" picks (the year's Top
+         Songs playlist cover or story card). Files are 00-<slug>, so they
+         sort first, and they render ahead of the canonical order. */
+      (entry.lead || []).forEach(function (lead, k) {
+        const spec = wrappedCardSpec(lead[1], lead[0].replace(/-/g, " "));
+        spec.stem = "00-" + lead[0] + (k ? "-" + (k + 1) : "");
+        out.push(spec);
+      });
       WRAPPED_TYPES.forEach(function (type, i) {
         const value = cards[type[0]];
         if (!value) return;
@@ -593,6 +678,50 @@
       url.search = "";
       url.hash = "";
       return url.href;
+    }
+
+    function wrappedEmbedId(entry) {
+      if (!entry.embed) return "";
+      let id = typeof entry.embed === "string" ? entry.embed : "";
+      if (!id) {
+        const link = spotifyUrl(entry.playlist);
+        const match = link.match(/\/playlist\/([A-Za-z0-9]+)$/);
+        id = match ? match[1] : "";
+      }
+      return /^[A-Za-z0-9]{22}$/.test(id) ? id : "";
+    }
+
+    /* Click-to-load facade: a placeholder with a button. The Spotify iframe is
+       created only after the click, so the page makes no request to Spotify
+       until the visitor opts in. */
+    function wrappedEmbed(year, id) {
+      const box = document.createElement("div");
+      box.className = "wrapped-embed";
+      const note = document.createElement("p");
+      note.className = "wrapped-embed-note";
+      note.textContent = year + " Wrapped playlist. Loading the player connects to Spotify.";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "wrapped-playlist wrapped-embed-load";
+      button.textContent = "Load Spotify player";
+      button.setAttribute("aria-label", "Load the Spotify player for my " + year + " Wrapped playlist");
+      button.addEventListener("click", function () {
+        const frame = document.createElement("iframe");
+        frame.src = "https://open.spotify.com/embed/playlist/" + id + "?utm_source=generator";
+        frame.title = year + " Spotify Wrapped playlist (Spotify player)";
+        frame.width = "100%";
+        frame.height = "152";
+        frame.setAttribute("frameborder", "0");
+        frame.setAttribute("allowfullscreen", "");
+        frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        frame.loading = "lazy";
+        frame.style.borderRadius = "12px";
+        box.replaceChildren(frame);
+        box.classList.add("loaded");
+        frame.focus();
+      });
+      box.append(note, button);
+      return box;
     }
 
     const lightbox = document.getElementById("lightbox");
@@ -637,7 +766,7 @@
 
     function wrappedCard(year, spec, set) {
       const base = "/images/passion/music/wrapped/" + year + "/" + spec.stem;
-      const alt = year + " Spotify Wrapped: " + spec.alt;
+      const alt = spec.fullAlt || (year + " Spotify Wrapped: " + spec.alt);
       const index = set.length;
       set.push({ full: base + ".jpg", alt: alt });
 
@@ -672,7 +801,8 @@
     WRAPPED.slice().sort(function (a, b) { return b.year - a.year; }).forEach(function (entry) {
       const cards = wrappedCards(entry);
       const block = document.createElement("div");
-      block.className = "wrapped-year" + (cards.length ? "" : " links-only");
+      const embedId = wrappedEmbedId(entry);
+      block.className = "wrapped-year" + (cards.length || embedId ? "" : " links-only");
       const head = document.createElement("div");
       head.className = "wrapped-year-head";
       const label = document.createElement("h3");
@@ -697,7 +827,14 @@
         cards.forEach(function (spec) {
           row.append(wrappedCard(entry.year, spec, set));
         });
+        /* A row with an image gets its player inline, as part of the row. */
+        if (embedId) {
+          row.classList.add("has-player");
+          row.append(wrappedEmbed(entry.year, embedId));
+        }
         block.append(row);
+      } else if (embedId) {
+        block.append(wrappedEmbed(entry.year, embedId));
       }
       wrappedYears.append(block);
     });
