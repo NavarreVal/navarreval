@@ -1851,6 +1851,8 @@ body.dossier-tabbed #personal a.inline-link:focus-visible {
 #personal .crew-assign {
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  /* Long site names (MealsThatMadeUs.com) wrap inside narrow phone tiles. */
+  overflow-wrap: break-word;
 }
 
 /* Bridge demo sits after the last crew card. Without JS it occupies one
