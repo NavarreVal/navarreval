@@ -376,6 +376,9 @@
                   var crew = crewCount();
                   var span = columns - (crew % columns);
                   if (span < 1 || span > columns) span = columns;
+                  /* Phones (3 columns): a one-slot tile is too narrow, so it
+                     takes a full row of its own below the last crew row. */
+                  if (span === 1 && columns <= 3) span = columns;
                   var preview = span <= 1 ? "off" : (span === 2 ? "stack" : "side");
                   card.setAttribute("data-crew-span", String(span));
                   card.setAttribute("data-preview", preview);
