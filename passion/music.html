@@ -227,6 +227,7 @@
     /* Inline player: three card widths beside the row's image(s). */
     .wrapped-row .wrapped-embed {
       grid-column: span 3;
+      align-self: center;
       max-width: none;
       margin-top: 0;
     }
@@ -312,7 +313,7 @@
       }
       .wrapped-row.has-player .wrapped-card { flex: none; width: 62%; }
       .wrapped-row.has-player .wrapped-card.wide { width: 100%; }
-      .wrapped-row.has-player .wrapped-embed { flex: none; width: 100%; }
+      .wrapped-row.has-player .wrapped-embed { flex: none; width: 100%; align-self: stretch; }
     }
     .music-footer {
       display: flex;
@@ -506,7 +507,7 @@
        (1080 wide) copies in AVIF, WebP, and JPEG.
        To add a year: drop its files in that folder, then add one entry below.
        A card value is true (default alt text), a string (alt text), an
-       object { alt, ratio, wide } for a card that is not 9:16, or an array
+       object { alt, fullAlt, ratio, wide } for a card that is not 9:16, or an array
        of those for several cards of one type. Leave out a type the year
        lacks. A year with no images lists only its playlist (cards omitted).
        embed: true adds a click-to-load Spotify player for the year's playlist;
@@ -608,14 +609,35 @@
           }
         }
       },
-      { year: 2018, playlist: "https://open.spotify.com/playlist/37i9dQZF1Ejfw6Lb87FzbF", embed: true },
-      { year: 2017, playlist: "https://open.spotify.com/playlist/37i9dQZF1E9RbbUw9DxWSg", embed: true },
-      { year: 2016, playlist: "https://open.spotify.com/playlist/37i9dQZF1CyY0f35PcDmD0", embed: true }
+      {
+        year: 2018,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1Ejfw6Lb87FzbF",
+        embed: true,
+        cards: {
+          "top-songs": { fullAlt: "2018 Spotify Wrapped cover", ratio: "1 / 1" }
+        }
+      },
+      {
+        year: 2017,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1E9RbbUw9DxWSg",
+        embed: true,
+        cards: {
+          "top-songs": { fullAlt: "2017 Spotify Wrapped cover", ratio: "1 / 1" }
+        }
+      },
+      {
+        year: 2016,
+        playlist: "https://open.spotify.com/playlist/37i9dQZF1CyY0f35PcDmD0",
+        embed: true,
+        cards: {
+          "top-songs": { fullAlt: "2016 Spotify Wrapped cover", ratio: "1 / 1" }
+        }
+      }
     ];
 
     function wrappedCardSpec(value, fallbackAlt) {
       if (value && typeof value === "object") {
-        return { alt: value.alt || fallbackAlt, ratio: value.ratio || "", wide: !!value.wide };
+        return { alt: value.alt || fallbackAlt, fullAlt: value.fullAlt || "", ratio: value.ratio || "", wide: !!value.wide };
       }
       return { alt: typeof value === "string" ? value : fallbackAlt, ratio: "", wide: false };
     }
@@ -738,7 +760,7 @@
 
     function wrappedCard(year, spec, set) {
       const base = "/images/passion/music/wrapped/" + year + "/" + spec.stem;
-      const alt = year + " Spotify Wrapped: " + spec.alt;
+      const alt = spec.fullAlt || (year + " Spotify Wrapped: " + spec.alt);
       const index = set.length;
       set.push({ full: base + ".jpg", alt: alt });
 
