@@ -224,6 +224,12 @@
       height: 152px;
       border: 0;
     }
+    /* Inline player: three card widths beside the row's image(s). */
+    .wrapped-row .wrapped-embed {
+      grid-column: span 3;
+      max-width: none;
+      margin-top: 0;
+    }
     .wrapped-embed-note {
       margin: 0;
       color: #8a8a8a;
@@ -297,6 +303,16 @@
         scroll-snap-align: start;
       }
       .wrapped-card.wide { flex-basis: 100%; }
+      /* With an inline player, stack: image, then the player at full width. */
+      .wrapped-row.has-player {
+        flex-direction: column;
+        overflow-x: visible;
+        scroll-snap-type: none;
+        padding-bottom: 0;
+      }
+      .wrapped-row.has-player .wrapped-card { flex: none; width: 62%; }
+      .wrapped-row.has-player .wrapped-card.wide { width: 100%; }
+      .wrapped-row.has-player .wrapped-embed { flex: none; width: 100%; }
     }
     .music-footer {
       display: flex;
@@ -783,9 +799,15 @@
         cards.forEach(function (spec) {
           row.append(wrappedCard(entry.year, spec, set));
         });
+        /* A row with an image gets its player inline, as part of the row. */
+        if (embedId) {
+          row.classList.add("has-player");
+          row.append(wrappedEmbed(entry.year, embedId));
+        }
         block.append(row);
+      } else if (embedId) {
+        block.append(wrappedEmbed(entry.year, embedId));
       }
-      if (embedId) block.append(wrappedEmbed(entry.year, embedId));
       wrappedYears.append(block);
     });
 
