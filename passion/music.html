@@ -397,21 +397,47 @@
 
     document.querySelectorAll(".shelf[data-shelf]").forEach(loadShelf);
 
-    /* Spotify Wrapped. Newest year shows first. Each card is a file stem in
-       /images/passion/music/wrapped/<year>/ with -540 and full (1080x1920)
-       copies in AVIF, WebP, and JPEG. Cards show in the order listed. */
+    /* Spotify Wrapped. Newest year shows first. Cards always render in this
+       canonical order, whatever order a year lists them in:
+         1 summary, 2 top-songs, 3 top-artists, 4 top-albums, 5 top-playlists.
+       Files live in /images/passion/music/wrapped/<year>/ and are named
+       <NN>-<type>, where NN is the type's position above (01-summary,
+       02-top-songs, ...), with -540 and full (1080x1920) copies in AVIF,
+       WebP, and JPEG. To add a year: drop its files in that folder, then add
+       one entry below. A card value of true uses the default alt text; a
+       string replaces it. Leave a type out if that year has no such card. */
+    const WRAPPED_TYPES = [
+      ["summary", "my year summary"],
+      ["top-songs", "my top songs"],
+      ["top-artists", "my top artists"],
+      ["top-albums", "my top albums"],
+      ["top-playlists", "my top playlists"]
+    ];
+
     const WRAPPED = [
       {
         year: 2026,
-        cards: [
-          ["01-top-songs", "my top songs"],
-          ["02-top-playlists", "my top playlists"],
-          ["03-top-albums", "my top albums"],
-          ["04-top-artists", "my top artists"],
-          ["05-summary", "my year summary, 24,946 minutes listened, top genre Grunge"]
-        ]
+        cards: {
+          "summary": "my year summary, 24,946 minutes listened, top genre Grunge",
+          "top-songs": true,
+          "top-artists": true,
+          "top-albums": true,
+          "top-playlists": true
+        }
       }
     ];
+
+    function wrappedCards(entry) {
+      const cards = entry.cards || {};
+      const out = [];
+      WRAPPED_TYPES.forEach(function (type, i) {
+        const value = cards[type[0]];
+        if (!value) return;
+        const stem = String(i + 1).padStart(2, "0") + "-" + type[0];
+        out.push([stem, typeof value === "string" ? value : type[1]]);
+      });
+      return out;
+    }
 
     const wrappedShots = [];
     let wrappedCurrent = 0;
@@ -474,7 +500,7 @@
       label.textContent = String(entry.year);
       const row = document.createElement("div");
       row.className = "wrapped-row";
-      entry.cards.forEach(function (card) {
+      wrappedCards(entry).forEach(function (card) {
         row.append(wrappedCard(entry.year, card[0], card[1]));
       });
       block.append(label, row);
