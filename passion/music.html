@@ -548,7 +548,7 @@
       },
       {
         year: 2024,
-        playlist: "https://open.spotify.com/playlist/37i9dQZF1FoTg35WTWZ2hy",
+        playlist: "https://open.spotify.com/playlist/25bXE265AZAaG74DHCFx2Y",
         embed: true,
         lead: [["cover", { fullAlt: "2024 Spotify Wrapped cover", ratio: "1 / 1" }]],
         cards: {
@@ -617,19 +617,28 @@
         year: 2018,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1Ejfw6Lb87FzbF",
         embed: true,
-        lead: [["cover", { fullAlt: "2018 Spotify Wrapped cover", ratio: "1 / 1" }]]
+        lead: [["cover", { fullAlt: "2018 Spotify Wrapped cover", ratio: "1 / 1" }]],
+        cards: {
+          "summary": { fullAlt: "2018 Spotify Wrapped summary card", ratio: "1 / 1" }
+        }
       },
       {
         year: 2017,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1E9RbbUw9DxWSg",
         embed: true,
-        lead: [["cover", { fullAlt: "2017 Spotify Wrapped cover", ratio: "1 / 1" }]]
+        lead: [["cover", { fullAlt: "2017 Spotify Wrapped cover", ratio: "1 / 1" }]],
+        cards: {
+          "summary": { fullAlt: "2017 Spotify Wrapped summary card", ratio: "1 / 1" }
+        }
       },
       {
         year: 2016,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1CyY0f35PcDmD0",
         embed: true,
-        lead: [["cover", { fullAlt: "2016 Spotify Wrapped cover", ratio: "1 / 1" }]]
+        lead: [["cover", { fullAlt: "2016 Spotify Wrapped cover", ratio: "1 / 1" }]],
+        cards: {
+          "summary": { fullAlt: "2016 Spotify Wrapped summary card", ratio: "1 / 1" }
+        }
       }
     ];
 
@@ -707,7 +716,8 @@
       button.setAttribute("aria-label", "Load the Spotify player for my " + year + " Wrapped playlist");
       button.addEventListener("click", function () {
         const frame = document.createElement("iframe");
-        frame.src = "https://open.spotify.com/embed/playlist/" + id + "?utm_source=generator";
+        frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation");
+        frame.src = "https://open.spotify.com/embed/playlist/" + id;
         frame.title = year + " Spotify Wrapped playlist (Spotify player)";
         frame.width = "100%";
         frame.height = "152";
