@@ -300,16 +300,25 @@
       return match ? match[1] : "";
     }
 
-    /* Newer apps 404 on the unhashed capsule. header.jpg on the same
-       legacy path still resolves. Anything else becomes a text stand-in. */
+    /* Apps whose store art lives only at a hashed path, so every
+       unhashed URL 404s. The file is the official Steam store header,
+       committed and logged in IMAGE-LICENSES.md. */
+    const ART_OVERRIDES = {
+      "5527800": "/images/passion/video-games/no-asteroids-header.jpg"
+    };
+
+    /* Override first, then the Worker's img and img_fallbacks, then the
+       legacy unhashed paths. Anything else becomes a text stand-in. */
     function artChain(game) {
       const urls = [];
       function push(value) {
         const safe = httpUrl(value);
         if (safe && urls.indexOf(safe) === -1) urls.push(safe);
       }
-      push(game && game.img);
       const id = steamAppId(game);
+      if (id && ART_OVERRIDES[id]) push(ART_OVERRIDES[id]);
+      push(game && game.img);
+      if (game && Array.isArray(game.img_fallbacks)) game.img_fallbacks.forEach(push);
       if (id) {
         const base = "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/" + id + "/";
         push(base + "capsule_231x87.jpg");
