@@ -443,11 +443,14 @@
     /* Spotify Wrapped. Newest year shows first. Cards always render in this
        canonical order, whatever order a year lists them in:
          1 summary, 2 top-songs, 3 top-artists, 4 top-albums, 5 top-playlists,
-       then any extras (cards that fit none of the five) in listed order.
+       then extras: any card that is not one of those five types (top genres,
+       top podcasts, listening personality, ...) goes at the END of the row,
+       after every canonical card. List extras genres first, then podcasts or
+       personality, so every year uses the same order.
        Files live in /images/passion/music/wrapped/<year>/ and are named
        <NN>-<type>, where NN is the type's position above (01-summary,
        02-top-songs, ...). A second card of the same type is <NN>-<type>-2.
-       Extras are 06-<slug>, 07-<slug>, ... Each file has -540 and full
+       Extras are 06-<slug>, 07-<slug>, ... in extras order. Each file has -540 and full
        (1080 wide) copies in AVIF, WebP, and JPEG.
        To add a year: drop its files in that folder, then add one entry below.
        A card value is true (default alt text), a string (alt text), an
@@ -478,14 +481,12 @@
         year: 2025,
         playlist: "https://open.spotify.com/playlist/37i9dQZEVXd9PwYFexXx2x",
         cards: {
-          "summary": [
-            "my year summary, 20,947 minutes listened, top genre Alternative Country",
-            "my top genres"
-          ],
+          "summary": "my year summary, 20,947 minutes listened, top genre Alternative Country",
           "top-songs": true,
           "top-artists": true,
           "top-albums": true
-        }
+        },
+        extras: [["top-genres", "my top genres"]]
       },
       {
         year: 2024,
@@ -508,36 +509,36 @@
         year: 2022,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1F0sijgNaJdgit",
         cards: {
-          "summary": [
-            "my year summary, 41,159 minutes listened, top genre Rock",
-            "my top genres"
-          ],
+          "summary": "my year summary, 41,159 minutes listened, top genre Rock",
           "top-songs": true,
           "top-artists": true
         },
-        extras: [["listening-personality", "my listening personality, The Time Traveler"]]
+        extras: [
+          ["top-genres", "my top genres"],
+          ["listening-personality", "my listening personality, The Time Traveler"]
+        ]
       },
       {
         year: 2021,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1EUMDoJuT8yJsl",
         cards: {
-          "summary": [
-            "my year summary, 49,054 minutes listened, top genre Alternative metal",
-            "my top genres"
-          ],
+          "summary": "my year summary, 49,054 minutes listened, top genre Alternative metal",
           "top-songs": true,
           "top-artists": true
         },
-        extras: [["top-podcasts", "my top podcasts"]]
+        extras: [
+          ["top-genres", "my top genres"],
+          ["top-podcasts", "my top podcasts"]
+        ]
       },
       {
         year: 2020,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1EM2EKiRa51BRQ",
         cards: {
-          "summary": "my top genres",
           "top-songs": true,
           "top-artists": [true, "my top artist of the year"]
-        }
+        },
+        extras: [["top-genres", "my top genres"]]
       },
       {
         year: 2019,
