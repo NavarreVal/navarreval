@@ -1855,11 +1855,6 @@ body.dossier-tabbed #personal a.inline-link:focus-visible {
   overflow-wrap: break-word;
 }
 
-/* Earth Liaison sits in its own short roster below the crew. */
-#personal .crew-liaison-label {
-  margin-top: 1.2rem;
-}
-
 /* Bridge demo sits after the last crew card. Without JS it occupies one
    full row. The roster script sets the remainder span so the card fills
    the empty slots on the last row, or a full row of its own when the
