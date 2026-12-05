@@ -195,6 +195,42 @@
       color: #04210f;
       font-weight: 700;
     }
+    .wrapped-embed {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 600px;
+      height: 152px;
+      margin-top: 0.9rem;
+      border: 1px solid #2a3d4a;
+      border-radius: 12px;
+      background: #0b0f14;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 0.7rem;
+      padding: 0 1.1rem;
+    }
+    .wrapped-year-head + .wrapped-embed { margin-top: 0; }
+    .wrapped-embed.loaded {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      display: block;
+    }
+    .wrapped-embed iframe {
+      display: block;
+      width: 100%;
+      height: 152px;
+      border: 0;
+    }
+    .wrapped-embed-note {
+      margin: 0;
+      color: #8a8a8a;
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
+    button.wrapped-playlist { cursor: pointer; }
     .wrapped-row {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -456,7 +492,10 @@
        A card value is true (default alt text), a string (alt text), an
        object { alt, ratio, wide } for a card that is not 9:16, or an array
        of those for several cards of one type. Leave out a type the year
-       lacks. A year with no images lists only its playlist (cards omitted). */
+       lacks. A year with no images lists only its playlist (cards omitted).
+       embed: true adds a click-to-load Spotify player for the year's playlist;
+       a playlist ID string embeds that ID instead. No request goes to Spotify
+       until the visitor clicks "Load Spotify player". */
     const WRAPPED_TYPES = [
       ["summary", "my year summary"],
       ["top-songs", "my top songs"],
@@ -491,6 +530,7 @@
       {
         year: 2024,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1FoTg35WTWZ2hy",
+        embed: true,
         cards: {
           "summary": { alt: "my year summary, 27,669 minutes listened", ratio: "1 / 1" }
         }
@@ -543,6 +583,7 @@
       {
         year: 2019,
         playlist: "https://open.spotify.com/playlist/37i9dQZF1Et96mqwstXYBa",
+        embed: true,
         cards: {
           "summary": {
             alt: "my 2019 and decade summaries, 36,704 minutes listened in 2019, top genre Pop",
@@ -551,9 +592,9 @@
           }
         }
       },
-      { year: 2018, playlist: "https://open.spotify.com/playlist/37i9dQZF1Ejfw6Lb87FzbF" },
-      { year: 2017, playlist: "https://open.spotify.com/playlist/37i9dQZF1E9RbbUw9DxWSg" },
-      { year: 2016, playlist: "https://open.spotify.com/playlist/37i9dQZF1CyY0f35PcDmD0" }
+      { year: 2018, playlist: "https://open.spotify.com/playlist/37i9dQZF1Ejfw6Lb87FzbF", embed: true },
+      { year: 2017, playlist: "https://open.spotify.com/playlist/37i9dQZF1E9RbbUw9DxWSg", embed: true },
+      { year: 2016, playlist: "https://open.spotify.com/playlist/37i9dQZF1CyY0f35PcDmD0", embed: true }
     ];
 
     function wrappedCardSpec(value, fallbackAlt) {
@@ -593,6 +634,50 @@
       url.search = "";
       url.hash = "";
       return url.href;
+    }
+
+    function wrappedEmbedId(entry) {
+      if (!entry.embed) return "";
+      let id = typeof entry.embed === "string" ? entry.embed : "";
+      if (!id) {
+        const link = spotifyUrl(entry.playlist);
+        const match = link.match(/\/playlist\/([A-Za-z0-9]+)$/);
+        id = match ? match[1] : "";
+      }
+      return /^[A-Za-z0-9]{22}$/.test(id) ? id : "";
+    }
+
+    /* Click-to-load facade: a placeholder with a button. The Spotify iframe is
+       created only after the click, so the page makes no request to Spotify
+       until the visitor opts in. */
+    function wrappedEmbed(year, id) {
+      const box = document.createElement("div");
+      box.className = "wrapped-embed";
+      const note = document.createElement("p");
+      note.className = "wrapped-embed-note";
+      note.textContent = year + " Wrapped playlist. Loading the player connects to Spotify.";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "wrapped-playlist wrapped-embed-load";
+      button.textContent = "Load Spotify player";
+      button.setAttribute("aria-label", "Load the Spotify player for my " + year + " Wrapped playlist");
+      button.addEventListener("click", function () {
+        const frame = document.createElement("iframe");
+        frame.src = "https://open.spotify.com/embed/playlist/" + id + "?utm_source=generator";
+        frame.title = year + " Spotify Wrapped playlist (Spotify player)";
+        frame.width = "100%";
+        frame.height = "152";
+        frame.setAttribute("frameborder", "0");
+        frame.setAttribute("allowfullscreen", "");
+        frame.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+        frame.loading = "lazy";
+        frame.style.borderRadius = "12px";
+        box.replaceChildren(frame);
+        box.classList.add("loaded");
+        frame.focus();
+      });
+      box.append(note, button);
+      return box;
     }
 
     const lightbox = document.getElementById("lightbox");
@@ -672,7 +757,8 @@
     WRAPPED.slice().sort(function (a, b) { return b.year - a.year; }).forEach(function (entry) {
       const cards = wrappedCards(entry);
       const block = document.createElement("div");
-      block.className = "wrapped-year" + (cards.length ? "" : " links-only");
+      const embedId = wrappedEmbedId(entry);
+      block.className = "wrapped-year" + (cards.length || embedId ? "" : " links-only");
       const head = document.createElement("div");
       head.className = "wrapped-year-head";
       const label = document.createElement("h3");
@@ -699,6 +785,7 @@
         });
         block.append(row);
       }
+      if (embedId) block.append(wrappedEmbed(entry.year, embedId));
       wrappedYears.append(block);
     });
 
