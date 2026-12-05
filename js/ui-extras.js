@@ -434,14 +434,15 @@
         if (!entry.isIntersecting) continue;
         /* An element taller than the screen / SHOW can never be 14% visible
            (the music page's Wrapped section on a phone), so it shows as soon
-           as it enters instead of staying hidden. */
+           as it enters instead of staying hidden. The small steps re-check
+           while it scrolls, in case it grew after it first came on screen. */
         var viewH = entry.rootBounds ? entry.rootBounds.height : window.innerHeight;
         var tooTall = entry.boundingClientRect.height * SHOW > viewH;
         if (entry.intersectionRatio < SHOW && !tooTall) continue;
         entry.target.classList.add("is-in");
         watcher.unobserve(entry.target);
       }
-    }, { threshold: [0, SHOW], rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: [0, 0.02, 0.04, 0.06, 0.08, 0.1, 0.12, SHOW], rootMargin: "0px 0px -6% 0px" });
     for (var n = 0; n < nodes.length; n += 1) watcher.observe(nodes[n]);
   }
 })();
