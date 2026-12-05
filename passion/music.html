@@ -710,7 +710,8 @@
       button.setAttribute("aria-label", "Load the Spotify player for my " + year + " Wrapped playlist");
       button.addEventListener("click", function () {
         const frame = document.createElement("iframe");
-        frame.src = "https://open.spotify.com/embed/playlist/" + id + "?utm_source=generator";
+        frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation");
+        frame.src = "https://open.spotify.com/embed/playlist/" + id;
         frame.title = year + " Spotify Wrapped playlist (Spotify player)";
         frame.width = "100%";
         frame.height = "152";
