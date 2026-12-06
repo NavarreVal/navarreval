@@ -4,7 +4,7 @@ Third-party and notable images on navarreval.com, with source and license status
 Images not listed here are the site owner's own photos, screenshots, or graphics.
 Nothing has been deleted or replaced; open items are marked **source unknown**.
 
-Last updated December 4, 2026.
+Last updated December 6, 2026.
 
 ## Church media
 
@@ -94,6 +94,13 @@ Hidden page. Photos are freely licensed Wikimedia Commons files, downloaded, res
 | `images/bucket-list/nauvoo-temple-side.webp`, `.jpg` | [Nauvoo Temple02](https://commons.wikimedia.org/wiki/File:Nauvoo_Temple02.jpg) | Connelly Brown | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `images/bucket-list/sacred-grove-palmyra.webp`, `.jpg` | [The "Sacred Grove"](https://commons.wikimedia.org/wiki/File:The_%22Sacred_Grove%22.jpg) | Ashleywood3 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `images/bucket-list/carthage-jail-southwest.webp`, `.jpg` | [Carthage Jail from southwest](https://commons.wikimedia.org/wiki/File:Carthage_Jail_from_southwest.jpg) | Nyttend | Public domain (released by the photographer). [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) |
+
+## Book covers (`/passion/reading`)
+
+| File | Used on | Source | Status |
+|---|---|---|---|
+| `images/passion/reading/covers/*` (`beowulf`, `catchee-monkey`, `corsair`, `in-the-language-of-adam`, `jehovah-and-the-world-of-the-old-testament`) | `passion/reading.html` (via `passion/books.json`) | Cover images supplied by CAPT (December 6, 2026) for books with no cover on Open Library. Resized display copies (360 px wide at most), metadata stripped. | © each book's publisher or artist (Beowulf: public-domain edition cover). Shown as small thumbnails to identify books on CAPT's reading list, the same use as the Open Library covers; each links to its Goodreads page. Self-hosted. |
+| Other Reading covers | `passion/reading.html` | Loaded from covers.openlibrary.org (not stored in the repo) | © their publishers. Thumbnails that identify each book. `/legal` names Open Library. |
 
 ## Not covered
 

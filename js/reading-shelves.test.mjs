@@ -155,6 +155,11 @@ test("httpUrl keeps http(s) and drops other schemes", () => {
     httpUrl("https://www.goodreads.com/book/show/61439040"),
     "https://www.goodreads.com/book/show/61439040"
   );
+  // Self-hosted covers are site-relative and resolve against the page's origin.
+  assert.equal(
+    httpUrl("/images/passion/reading/covers/corsair.jpg"),
+    "https://navarreval.com/images/passion/reading/covers/corsair.jpg"
+  );
 });
 
 test("starSuffix accepts a rating of 1-5 and treats 0 as none", () => {

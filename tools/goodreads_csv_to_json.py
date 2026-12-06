@@ -10,8 +10,11 @@ are rows whose Bookshelves list includes the favorites shelf. read is
 ordered by Date Read, newest first. The generated field is the UTC date of
 the run.
 
-Covers come from covers.openlibrary.org only, picked in this order:
+Covers come from covers.openlibrary.org, or from self-hosted files listed in
+the overrides, picked in this order:
   1. tools/cover_overrides.json (Goodreads Book Id -> cover URL), checked in.
+     An empty string there means "no cover" (keep the cloth cover). A
+     /images/passion/reading/covers/<slug>.jpg path is a self-hosted cover.
   2. The Open Library ISBN cover, when it exists.
   3. An Open Library title search, kept only when the normalized author last
      name and the cleaned title both match.
@@ -81,6 +84,8 @@ def cover_url(isbn13: str, isbn: str) -> str:
 COVER_HOST = "https://covers.openlibrary.org/"
 SEARCH_URL = "https://openlibrary.org/search.json"
 USER_AGENT = "NavarreVal.com reading-page cover lookup (+https://navarreval.com)"
+# Covers CAPT supplied are self-hosted here and referenced site-relative.
+LOCAL_COVER = re.compile(r"^/images/passion/reading/covers/[a-z0-9][a-z0-9-]*\.(?:jpg|png|webp)$")
 DEFAULT_OVERRIDES = Path(__file__).resolve().parent / "cover_overrides.json"
 DEFAULT_CACHE = Path(os.path.expanduser("~/.cache/navarreval/openlibrary-covers.json"))
 POSITIVE_TTL_DAYS = 90
@@ -188,8 +193,17 @@ def load_overrides(path: Path | None) -> dict:
     for key, value in data.items():
         if key.startswith("_"):
             continue
-        if not key.isdigit() or not isinstance(value, str) or not value.startswith(COVER_HOST):
-            raise SystemExit("Bad cover override for " + key + ": use a " + COVER_HOST + " URL")
+        # An empty string means "no cover": the page shows its cloth cover and
+        # no ISBN or search cover is ever used for that book.
+        # A site-relative /images/passion/reading/covers/ path is a self-hosted cover.
+        ok = isinstance(value, str) and (
+            value == "" or value.startswith(COVER_HOST) or LOCAL_COVER.fullmatch(value)
+        )
+        if not key.isdigit() or not ok:
+            raise SystemExit(
+                "Bad cover override for " + key + ": use a " + COVER_HOST
+                + ' URL, a /images/passion/reading/covers/ path, or ""'
+            )
         overrides[key] = value
     return overrides
 

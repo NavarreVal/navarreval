@@ -9,6 +9,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import goodreads_csv_to_json as conv
 
+ROOT = Path(__file__).resolve().parents[1]
+
 HEADER = [
     "Book Id",
     "Title",
@@ -233,10 +235,13 @@ class ConvertTests(unittest.TestCase):
                 self.assertTrue(
                     book["image"] == ""
                     or re.fullmatch(
-                        r"https://covers\.openlibrary\.org/b/(isbn/[0-9X]{10,13}|id/[0-9]+)-M\.jpg\?default=false",
+                        r"https://covers\.openlibrary\.org/b/(isbn/[0-9X]{10,13}|id/[0-9]+)-M\.jpg\?default=false"
+                        r"|/images/passion/reading/covers/[a-z0-9-]+\.jpg",
                         book["image"],
                     )
                 )
+                if book["image"].startswith("/"):
+                    self.assertTrue((ROOT / book["image"].lstrip("/")).is_file(), book["image"])
         # Most books should carry a real cover; the cloth cover is the exception.
         every = [book for books in shelves.values() for book in books]
         with_cover = [book for book in every if book["image"]]
@@ -247,7 +252,11 @@ class ConvertTests(unittest.TestCase):
         self.assertGreater(len(overrides), 0)
         for book_id, url in overrides.items():
             self.assertTrue(book_id.isdigit())
-            self.assertRegex(url, r"^https://covers\.openlibrary\.org/b/id/[0-9]+-M\.jpg\?default=false$")
+            if url.startswith("/"):
+                self.assertRegex(url, r"^/images/passion/reading/covers/[a-z0-9-]+\.jpg$")
+                self.assertTrue((ROOT / url.lstrip("/")).is_file(), url)
+            elif url:
+                self.assertRegex(url, r"^https://covers\.openlibrary\.org/b/id/[0-9]+-M\.jpg\?default=false$")
 
 
 JPEG = b"\xff\xd8\xff\xe0" + b"\0" * 4000
@@ -360,6 +369,20 @@ class CoverFallbackTests(unittest.TestCase):
         self.assertEqual(resolver.resolve("6", "Any", "Writer", ISBN_URL), chosen)
         self.assertEqual(fake.calls, [])
 
+    def test_empty_override_means_no_cover(self):
+        found = conv.id_cover_url(12)
+        fake = FakeOpenLibrary(
+            images={ISBN_URL: (200, JPEG), found: (200, JPEG)},
+            searches={("Book", "Ann Author"): [{"title": "Book", "author_name": ["Ann Author"], "cover_i": 12}]},
+        )
+        resolver = self.resolver(fake, overrides={"13": ""})
+        self.assertEqual(resolver.resolve("13", "Book", "Ann Author", ISBN_URL), "")
+        self.assertEqual(fake.calls, [])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "overrides.json"
+            path.write_text(json.dumps({"13": ""}), encoding="utf-8")
+            self.assertEqual(conv.load_overrides(path), {"13": ""})
+
     def test_network_failure_keeps_the_old_isbn_behavior(self):
         fake = FakeOpenLibrary(fail=True)
         resolver = self.resolver(fake)
@@ -404,6 +427,13 @@ class CoverFallbackTests(unittest.TestCase):
             bad.write_text(json.dumps({"22": "https://example.com/x.jpg"}), encoding="utf-8")
             with self.assertRaises(SystemExit):
                 conv.load_overrides(bad)
+            for wrong in ("/elsewhere/x.jpg", "/images/passion/reading/covers/../x.jpg", "covers/x.jpg"):
+                bad.write_text(json.dumps({"22": wrong}), encoding="utf-8")
+                with self.assertRaises(SystemExit):
+                    conv.load_overrides(bad)
+            local = Path(tmp) / "local.json"
+            local.write_text(json.dumps({"24": "/images/passion/reading/covers/a-book.jpg"}), encoding="utf-8")
+            self.assertEqual(conv.load_overrides(local), {"24": "/images/passion/reading/covers/a-book.jpg"})
         fake = FakeOpenLibrary()
         payload = conv.convert_rows([
             row(**{"Book Id": "21", "Title": "Picked", "Author": "Ann", "Exclusive Shelf": "read"}),
