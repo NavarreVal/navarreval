@@ -7,10 +7,8 @@ import {
   BOOKS_URL,
   COVER_COLOR_COUNT,
   PROFILE,
-  WORKER,
   assignShelfColors,
   booksFromExport,
-  booksFromRss,
   hashCoverIndex,
   httpUrl,
   loadShelf,
@@ -20,55 +18,6 @@ import {
 } from "./reading-shelves.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-
-function leaf(name, text) {
-  return {
-    tagName: name,
-    localName: name,
-    textContent: text,
-    getElementsByTagName() {
-      return [];
-    },
-  };
-}
-
-function parent(name, kids) {
-  return {
-    tagName: name,
-    localName: name,
-    textContent: "",
-    getElementsByTagName(tag) {
-      const out = [];
-      for (const kid of kids) {
-        if (kid.tagName === tag) out.push(kid);
-        out.push(...kid.getElementsByTagName(tag));
-      }
-      return out;
-    },
-  };
-}
-
-function documentFrom(root, extra = []) {
-  return {
-    documentElement: root,
-    getElementsByTagName(tag) {
-      const out = [];
-      if (root.tagName === tag) out.push(root);
-      out.push(...root.getElementsByTagName(tag));
-      for (const node of extra) {
-        if (node.tagName === tag) out.push(node);
-      }
-      return out;
-    },
-  };
-}
-
-function rss(items) {
-  const channel = parent("channel", items.map(fields => parent("item", fields.map(
-    ([name, text]) => leaf(name, text)
-  ))));
-  return documentFrom(parent("rss", [channel]));
-}
 
 function createElement(tag) {
   const node = {
@@ -216,28 +165,6 @@ test("starSuffix accepts a rating of 1-5 and treats 0 as none", () => {
   assert.equal(starSuffix("3"), " · ★★★");
 });
 
-test("booksFromRss rejects a non-feed and keeps an empty channel", () => {
-  const html = documentFrom(parent("html", []), [parent("parsererror", [])]);
-  assert.equal(booksFromRss(html), null);
-  assert.equal(booksFromRss(documentFrom(parent("html", []))), null);
-  assert.equal(booksFromRss(documentFrom(parent("rss", []))), null);
-  const broken = documentFrom(parent("rss", [parent("channel", [])]), [leaf("parsererror", "bad")]);
-  assert.equal(booksFromRss(broken), null);
-  assert.deepEqual(booksFromRss(rss([])), []);
-  const books = booksFromRss(rss([[
-    ["title", "  The Dispossessed  "],
-    ["author_name", "Ursula K. Le Guin"],
-    ["link", "https://www.goodreads.com/book/show/13651"],
-    ["book_image_url", "https://i.gr-assets.com/example.jpg"],
-    ["user_rating", "5"],
-  ]]));
-  assert.equal(books.length, 1);
-  assert.equal(books[0].title, "The Dispossessed");
-  assert.equal(books[0].author, "Ursula K. Le Guin");
-  assert.equal(books[0].rating, "5");
-  assert.equal(books[0].image, "https://i.gr-assets.com/example.jpg");
-});
-
 test("booksFromExport uses only a shelf the file actually has", () => {
   const data = {
     generated: "2026-11-01",
@@ -256,7 +183,7 @@ test("booksFromExport uses only a shelf the file actually has", () => {
   assert.equal(booksFromExport(null, "read"), null);
 });
 
-test("a present JSON shelf renders up to data-count and skips the worker", async () => {
+test("a present JSON shelf renders up to data-count and makes no other request", async () => {
   const calls = [];
   const payload = {
     generated: "2026-11-01",
@@ -285,7 +212,7 @@ test("a present JSON shelf renders up to data-count and skips the worker", async
     if (url === BOOKS_URL) {
       return { ok: true, status: 200, json: async () => payload, text: async () => "{}" };
     }
-    throw new Error("worker should not be called");
+    throw new Error("only the export should be fetched");
   }, class {
     parseFromString() {
       throw new Error("parser should not be called");
@@ -332,7 +259,7 @@ test("a present JSON shelf renders up to data-count and skips the worker", async
 
 test("a placeholder names a book when the card text is incomplete", async () => {
   await withPage(async (url) => {
-    if (url !== BOOKS_URL) throw new Error("worker should not be called");
+    if (url !== BOOKS_URL) throw new Error("only the export should be fetched");
     return {
       ok: true,
       status: 200,
@@ -363,7 +290,7 @@ test("a placeholder names a book when the card text is incomplete", async () => 
   });
 });
 
-test("an empty JSON shelf stays empty instead of calling the worker", async () => {
+test("an empty JSON shelf stays empty", async () => {
   const calls = [];
   await withPage(async (url) => {
     calls.push(String(url));
@@ -382,70 +309,52 @@ test("an empty JSON shelf stays empty instead of calling the worker", async () =
   });
 });
 
-test("a missing export falls back to the worker, and a non-RSS body is an error", async () => {
-  const calls = [];
-  await withPage(async (url) => {
-    calls.push(String(url));
-    if (url === BOOKS_URL) return { ok: false, status: 404, json: async () => ({}), text: async () => "" };
-    return {
-      ok: true,
-      status: 200,
-      json: async () => { throw new Error("html"); },
-      text: async () => "<html><title>Page not found</title></html>",
-    };
-  }, class {
-    parseFromString() {
-      return documentFrom(parent("html", []), [leaf("parsererror", "not xml")]);
-    }
-  }, async () => {
-    const one = section("read", 24);
-    const two = section("favorites", 20);
-    await Promise.all([loadShelf(one.node), loadShelf(two.node)]);
-    assert.equal(calls.filter(url => url === BOOKS_URL).length, 1);
-    assert.equal(calls.filter(url => url.startsWith(WORKER)).length, 2);
-    for (const shelf of [one, two]) {
-      assert.equal(shelf.status.removed, false);
-      assert.equal(
-        shelf.status.textContent,
-        "Shelves are temporarily unavailable. See my shelves on Goodreads."
-      );
-      const link = anchorIn(shelf.status);
-      assert.equal(link.attrs.href, PROFILE);
-      assert.equal(link.attrs.target, "_blank");
-      assert.equal(link.attrs.rel, "noopener");
-      assert.equal(link.textContent, "See my shelves on Goodreads");
-    }
-  });
+test("a missing or unusable export shows the unavailable notice and calls nothing else", async () => {
+  const cases = [
+    async () => ({ ok: false, status: 404, json: async () => ({}), text: async () => "" }),
+    async () => ({ ok: true, status: 200, json: async () => { throw new Error("html"); }, text: async () => "<html>Page not found</html>" }),
+    async () => ({ ok: true, status: 200, json: async () => ({ generated: "2026-11-01", shelves: { favorites: [] } }), text: async () => "{}" }),
+    async () => { throw new Error("network"); },
+  ];
+  for (const impl of cases) {
+    const calls = [];
+    await withPage(async (url) => {
+      calls.push(String(url));
+      return impl(url);
+    }, class {
+      parseFromString() {
+        throw new Error("no feed is parsed");
+      }
+    }, async () => {
+      const one = section("read", 24);
+      const two = section("favorites", 20);
+      await Promise.all([loadShelf(one.node), loadShelf(two.node)]);
+      assert.deepEqual([...new Set(calls)], [BOOKS_URL]);
+      assert.equal(calls.length, 1);
+      for (const shelf of [one, two].filter(shelf => shelf.status.removed === false)) {
+        assert.equal(
+          shelf.status.textContent,
+          "Shelves are temporarily unavailable. See my shelves on Goodreads."
+        );
+        const link = anchorIn(shelf.status);
+        assert.equal(link.attrs.href, PROFILE);
+        assert.equal(link.attrs.target, "_blank");
+        assert.equal(link.attrs.rel, "noopener");
+        assert.equal(link.textContent, "See my shelves on Goodreads");
+      }
+      assert.equal(one.status.removed, false);
+    });
+  }
 });
 
-test("a worker error status and a real empty channel stay distinct", async () => {
-  await withPage(async (url) => {
-    if (url === BOOKS_URL) return { ok: false, status: 404, text: async () => "" };
-    return { ok: false, status: 502, text: async () => "" };
-  }, class {
-    parseFromString() {
-      throw new Error("should not parse");
-    }
-  }, async () => {
-    const shelf = section("favorites", 20);
-    await loadShelf(shelf.node);
-    assert.equal(shelf.status.textContent.includes("See my shelves on Goodreads"), true);
-    assert.equal(anchorIn(shelf.status).attrs.href, PROFILE);
-  });
-
-  await withPage(async (url) => {
-    if (url === BOOKS_URL) return { ok: false, status: 404, text: async () => "" };
-    return { ok: true, status: 200, text: async () => "<rss></rss>" };
-  }, class {
-    parseFromString() {
-      return rss([]);
-    }
-  }, async () => {
-    const shelf = section("read", 24);
-    await loadShelf(shelf.node);
-    assert.equal(shelf.status.removed, true);
-    assert.equal(shelf.node.children.at(-1).textContent, "Nothing on this shelf right now.");
-  });
+test("the retired Goodreads worker is not referenced by the page, script or CSP", () => {
+  const html = fs.readFileSync(path.join(ROOT, "passion/reading.html"), "utf8");
+  const source = fs.readFileSync(path.join(ROOT, "js/reading-shelves.js"), "utf8");
+  const headers = fs.readFileSync(path.join(ROOT, "_headers"), "utf8");
+  for (const text of [html, source, headers]) {
+    assert.equal(text.includes("goodreads-shelves"), false);
+  }
+  assert.equal(source.includes("DOMParser"), false);
 });
 
 test("the page and the CSP stay on text nodes and allow Open Library covers", () => {
@@ -456,7 +365,7 @@ test("the page and the CSP stay on text nodes and allow Open Library covers", ()
   assert.equal(source.includes("innerHTML"), false);
   assert.equal(html.includes("/review/list/"), false);
   assert.equal(source.includes("/review/list/"), false);
-  assert.match(html, /\/js\/reading-shelves\.js\?v=6/);
+  assert.match(html, /\/js\/reading-shelves\.js\?v=7/);
   assert.match(html, /\.book-cover-frame/);
   assert.match(html, /These shelves come from an export of my/);
   assert.match(html, /updated from time to time/);

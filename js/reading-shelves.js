@@ -1,8 +1,9 @@
-// Reading shelves: /passion/books.json first, then the Goodreads worker.
-// A non-RSS worker body is a failure, not an empty shelf.
+// Reading shelves: /passion/books.json only. Goodreads retired its shelf RSS
+// feeds in October 2026, so there is no live source and no Worker call. If the
+// export is missing or unusable, the shelf shows an "unavailable" notice with
+// a link to the Goodreads profile.
 
 export const PROFILE = "https://www.goodreads.com/user/show/12968726-navarre-valdivieso";
-export const WORKER = "https://goodreads-shelves.navarreval.workers.dev";
 export const BOOKS_URL = "/passion/books.json";
 
 let booksFilePromise = null;
@@ -29,30 +30,6 @@ export function starSuffix(rating) {
   const text = rating == null || rating === "" ? "" : String(rating);
   if (!/^[1-5]$/.test(text)) return "";
   return " · " + "★".repeat(Number(text));
-}
-
-export function tagText(parent, name) {
-  const found = parent.getElementsByTagName(name)[0];
-  return found && found.textContent ? found.textContent.trim() : "";
-}
-
-// null means the document is not a usable feed. [] is a real empty channel.
-export function booksFromRss(xml) {
-  if (!xml || typeof xml.getElementsByTagName !== "function") return null;
-  if (xml.getElementsByTagName("parsererror").length) return null;
-  const root = xml.documentElement;
-  const rootName = root && String(root.localName || root.tagName || "").toLowerCase();
-  if (rootName !== "rss") return null;
-  if (!xml.getElementsByTagName("channel").length) return null;
-  return Array.from(xml.getElementsByTagName("item")).map(item => ({
-    title: tagText(item, "title"),
-    author: tagText(item, "author_name"),
-    image: tagText(item, "book_large_image_url")
-      || tagText(item, "book_medium_image_url")
-      || tagText(item, "book_image_url"),
-    link: tagText(item, "link"),
-    rating: tagText(item, "user_rating")
-  }));
 }
 
 // null means this shelf is not in the file. [] means the shelf is present and empty.
@@ -298,20 +275,6 @@ function loadBooksFile() {
   return booksFilePromise;
 }
 
-async function loadWorker(section, status, grid, shelf, count) {
-  const feed = WORKER + "?shelf=" + encodeURIComponent(shelf) + "&count=" + count;
-  try {
-    const res = await globalThis.fetch(feed);
-    if (!res.ok) throw new Error(String(res.status));
-    const xml = new globalThis.DOMParser().parseFromString(await res.text(), "text/xml");
-    const books = booksFromRss(xml);
-    if (books === null) throw new Error("feed");
-    paint(section, status, grid, limited(books, count));
-  } catch (err) {
-    showUnavailable(status);
-  }
-}
-
 export async function loadShelf(section) {
   const shelf = section.dataset.shelf;
   const count = section.dataset.count || "20";
@@ -327,10 +290,10 @@ export async function loadShelf(section) {
       return;
     }
   } catch (err) {
-    // The export was unusable. Fall through to the worker.
+    // The export was unusable.
   }
 
-  await loadWorker(section, status, grid, shelf, count);
+  showUnavailable(status);
 }
 
 let resizeBound = false;
