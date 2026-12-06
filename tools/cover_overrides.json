@@ -1,0 +1,22 @@
+{
+  "_comment": "Goodreads Book Id -> cover. A covers.openlibrary.org URL or a self-hosted /images/passion/reading/covers/ path. These win over ISBN and search covers. An empty string means no cover (the cloth cover shows). Each was checked by eye.",
+  "7677": "https://covers.openlibrary.org/b/id/12882940-M.jpg?default=false",
+  "6929607": "/images/passion/reading/covers/jehovah-and-the-world-of-the-old-testament.jpg",
+  "12968029": "",
+  "15038253": "https://covers.openlibrary.org/b/id/8884361-M.jpg?default=false",
+  "16041066": "/images/passion/reading/covers/beowulf.jpg",
+  "17972857": "https://covers.openlibrary.org/b/id/12837461-M.jpg?default=false",
+  "18769280": "https://covers.openlibrary.org/b/id/9264408-M.jpg?default=false",
+  "23492336": "https://covers.openlibrary.org/b/id/8891339-M.jpg?default=false",
+  "23854608": "/images/passion/reading/covers/catchee-monkey.jpg",
+  "32683019": "https://covers.openlibrary.org/b/id/10724147-M.jpg?default=false",
+  "51134631": "https://covers.openlibrary.org/b/id/13913190-M.jpg?default=false",
+  "54661600": "https://covers.openlibrary.org/b/id/8749000-M.jpg?default=false",
+  "55338968": "https://covers.openlibrary.org/b/id/12589136-M.jpg?default=false",
+  "59707266": "https://covers.openlibrary.org/b/id/13125184-M.jpg?default=false",
+  "60636971": "https://covers.openlibrary.org/b/id/14568072-M.jpg?default=false",
+  "201918732": "https://covers.openlibrary.org/b/id/2394441-M.jpg?default=false",
+  "201918744": "https://covers.openlibrary.org/b/id/2560737-M.jpg?default=false",
+  "212227034": "/images/passion/reading/covers/in-the-language-of-adam.jpg",
+  "219056697": "/images/passion/reading/covers/corsair.jpg"
+}
