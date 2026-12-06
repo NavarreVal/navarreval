@@ -1,7 +1,14 @@
 {
-  "generated": "2026-11-01",
+  "generated": "2026-12-06",
   "shelves": {
     "currently-reading": [
+      {
+        "title": "Lonesome Dove (Lonesome Dove, #1)",
+        "author": "Larry McMurtry",
+        "image": "https://covers.openlibrary.org/b/isbn/9780671683900-M.jpg?default=false",
+        "link": "https://www.goodreads.com/book/show/256008",
+        "rating": 0
+      },
       {
         "title": "Running with the Demon (Word & Void, #1)",
         "author": "Terry Brooks",
@@ -32,6 +39,13 @@
       }
     ],
     "read": [
+      {
+        "title": "A Christmas Carol by Charles Dickens",
+        "author": "Charles Dickens",
+        "image": "",
+        "link": "https://www.goodreads.com/book/show/59707266",
+        "rating": 4
+      },
       {
         "title": "Paradise (Expeditionary Force, #3)",
         "author": "Craig Alanson",
@@ -999,7 +1013,7 @@
         "rating": 4
       },
       {
-        "title": "The Eye of the World",
+        "title": "The Eye of the World (The Wheel of Time, #1)",
         "author": "Robert Jordan",
         "image": "https://covers.openlibrary.org/b/isbn/9780812511819-M.jpg?default=false",
         "link": "https://www.goodreads.com/book/show/228665",
