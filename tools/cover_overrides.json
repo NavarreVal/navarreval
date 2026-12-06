@@ -1,0 +1,13 @@
+{
+  "_comment": "Goodreads Book Id -> covers.openlibrary.org cover URL. These win over ISBN and search covers. Each was checked by eye.",
+  "12968029": "https://covers.openlibrary.org/b/id/6501438-M.jpg?default=false",
+  "15038253": "https://covers.openlibrary.org/b/id/8884361-M.jpg?default=false",
+  "17972857": "https://covers.openlibrary.org/b/id/12837461-M.jpg?default=false",
+  "18769280": "https://covers.openlibrary.org/b/id/9264408-M.jpg?default=false",
+  "23492336": "https://covers.openlibrary.org/b/id/8891339-M.jpg?default=false",
+  "51134631": "https://covers.openlibrary.org/b/id/13913190-M.jpg?default=false",
+  "54661600": "https://covers.openlibrary.org/b/id/8749000-M.jpg?default=false",
+  "59707266": "https://covers.openlibrary.org/b/id/13125184-M.jpg?default=false",
+  "201918732": "https://covers.openlibrary.org/b/id/2394441-M.jpg?default=false",
+  "201918744": "https://covers.openlibrary.org/b/id/2560737-M.jpg?default=false"
+}
