@@ -9,6 +9,8 @@ var DND_HOST = "dnd.navarreval.com";
 // (*.navarreval.pages.dev) are not listed, so a pull-request preview stays
 // on its own host. Every other host, including /api/*, falls through.
 var APEX_ORIGIN = "https://navarreval.com";
+
+var ENCODED_SEPARATOR = /%2f|%5c/i;
 var APEX_REDIRECT_HOSTS = {
   "www.navarreval.com": true,
   "navarreval.pages.dev": true
@@ -99,6 +101,21 @@ export async function onRequest(context) {
     return new Response(null, {
       status: 301,
       headers: { Location: dest }
+    });
+  }
+
+  // An encoded slash or backslash (%2F, %5C) inside the path is decoded by
+  // the Pages asset lookup but not by Cloudflare Access path matching, so
+  // /passion%2Fblog%2F... would skip the sign-in that guards /passion/blog/*.
+  // No real page uses one, so refuse them on every host.
+  if (ENCODED_SEPARATOR.test(url.pathname)) {
+    return new Response("Not found", {
+      status: 404,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex"
+      }
     });
   }
 
