@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-06",
+  "generated": "2026-12-13",
   "shelves": {
     "currently-reading": [
       {
@@ -7,13 +7,6 @@
         "author": "Larry McMurtry",
         "image": "https://covers.openlibrary.org/b/isbn/9780671683900-M.jpg?default=false",
         "link": "https://www.goodreads.com/book/show/256008",
-        "rating": 0
-      },
-      {
-        "title": "Running with the Demon (Word & Void, #1)",
-        "author": "Terry Brooks",
-        "image": "https://covers.openlibrary.org/b/isbn/9780345379627-M.jpg?default=false",
-        "link": "https://www.goodreads.com/book/show/187124",
         "rating": 0
       },
       {
@@ -39,6 +32,13 @@
       }
     ],
     "read": [
+      {
+        "title": "Running with the Demon (Word & Void, #1)",
+        "author": "Terry Brooks",
+        "image": "https://covers.openlibrary.org/b/isbn/9780345379627-M.jpg?default=false",
+        "link": "https://www.goodreads.com/book/show/187124",
+        "rating": 2
+      },
       {
         "title": "A Christmas Carol by Charles Dickens",
         "author": "Charles Dickens",
