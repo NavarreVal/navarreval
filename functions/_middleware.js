@@ -10,7 +10,8 @@ var DND_HOST = "dnd.navarreval.com";
 // on its own host. Every other host, including /api/*, falls through.
 var APEX_ORIGIN = "https://navarreval.com";
 
-var ENCODED_SEPARATOR = /%2f|%5c/i;
+// %2F or %5C, also when the "%" is itself encoded one or more times (%252F, %25252f).
+var ENCODED_SEPARATOR = /%(25)*(2f|5c)/i;
 var APEX_REDIRECT_HOSTS = {
   "www.navarreval.com": true,
   "navarreval.pages.dev": true
@@ -104,7 +105,8 @@ export async function onRequest(context) {
     });
   }
 
-  // An encoded slash or backslash (%2F, %5C) inside the path is decoded by
+  // An encoded slash or backslash (%2F, %5C, or a multi-encoded form such as
+  // %252F) inside the path is decoded by
   // the Pages asset lookup but not by Cloudflare Access path matching, so
   // /passion%2Fblog%2F... would skip the sign-in that guards /passion/blog/*.
   // No real page uses one, so refuse them on every host.

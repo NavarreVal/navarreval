@@ -239,6 +239,10 @@ test("refuses encoded slashes and backslashes in the path on every host", async 
     "/passion/blog%2Fnerdcore",
     "/passion/blog%5Cnerdcore",
     "/passion%2Fblog%2Fimages%2Fx.jpg",
+    "/passion%252Fblog%252Fnerdcore",
+    "/passion/blog%25252fnerdcore",
+    "/passion/blog%255Cnerdcore",
+    "/passion%2525255Cblog-archive",
   ];
   for (const host of ["https://navarreval.com", "https://abc123.navarreval.pages.dev", "https://dnd.navarreval.com"]) {
     for (const path of paths) {
