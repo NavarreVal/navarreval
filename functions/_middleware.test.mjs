@@ -231,3 +231,36 @@ test("privacy and copyright 301 to the legal anchors", async () => {
     assert.equal(res.headers.get("Location"), location);
   }
 });
+
+test("refuses encoded slashes and backslashes in the path on every host", async () => {
+  const paths = [
+    "/passion%2Fblog%2Fnerdcore",
+    "/passion%2fblog-archive",
+    "/passion/blog%2Fnerdcore",
+    "/passion/blog%5Cnerdcore",
+    "/passion%2Fblog%2Fimages%2Fx.jpg",
+  ];
+  for (const host of ["https://navarreval.com", "https://abc123.navarreval.pages.dev", "https://dnd.navarreval.com"]) {
+    for (const path of paths) {
+      let nextCalled = false;
+      const res = await onRequest({
+        request: new Request(host + path),
+        next: () => { nextCalled = true; return new Response("asset"); },
+      });
+      assert.equal(res.status, 404, host + path);
+      assert.equal(nextCalled, false, host + path);
+      assert.equal(res.headers.get("Cache-Control"), "no-store");
+    }
+  }
+});
+
+test("plain blog and writing paths still reach the asset lookup", async () => {
+  for (const path of ["/passion/blog/nerdcore", "/passion/blog-archive", "/passion/writing", "/"]) {
+    let nextCalled = false;
+    await onRequest({
+      request: new Request("https://navarreval.com" + path),
+      next: () => { nextCalled = true; return new Response("asset"); },
+    });
+    assert.equal(nextCalled, true, path);
+  }
+});
