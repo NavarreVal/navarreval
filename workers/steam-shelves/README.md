@@ -17,13 +17,27 @@ Successful responses are cached with `Cache-Control: public, max-age=1800`. Upst
 
 ## Artwork
 
-Each game includes `appid`, `name`, `playtime_forever`, `playtime_2weeks`, `img`, `img_fallbacks`, `store`, and `community`. `img` is the header on the public Steam CDN:
+Each game includes `appid`, `name`, `playtime_forever`, `playtime_2weeks`, `img`, `img_fallbacks`, `store`, and `community`.
+
+`img` is the `header_image` from Steam's public store endpoint:
+
+`https://store.steampowered.com/api/appdetails?appids=<appid>&filters=basic`
+
+That URL is used only when it is HTTPS on a host the site already allows in `img-src`: `shared.cloudflare.steamstatic.com`, `shared.akamai.steamstatic.com`, or `shared.steamstatic.com`. Newer games keep header art under a hashed directory (`.../apps/<appid>/<hash>/header_....jpg`). The store link points at that file, so the shelf uses it as-is, including the query string.
+
+`img_fallbacks` starts with `capsule_image` from the same response when that URL is on an allowed host. Then the unhashed capsules, and the unhashed header if it is not already `img`:
+
+`https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/<appid>/capsule_231x87.jpg`
+
+`https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/<appid>/capsule_184x69.jpg`
 
 `https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/<appid>/header.jpg`
 
-`img_fallbacks` is that same directory's `capsule_231x87.jpg`, then `capsule_184x69.jpg`. Newer apps 404 on those unhashed capsules (the files moved under a hashed path). `header.jpg` on the unhashed path still resolves, for example for Crimson Desert. The Worker builds these URLs locally. It does not call Steam again for each game.
+The header is preferred over the capsule. If `header_image` is missing or not on an allowed host, `img` stays the unhashed `header.jpg`, and an allowed `capsule_image` is still listed first in `img_fallbacks`. If neither store URL can be used, or the lookup fails, times out, or is rate-limited, both fields stay on the unhashed header and the two unhashed capsules. The shelf response still succeeds. The store call does not send `STEAM_WEB_API_KEY`.
 
-The games page already uses `img` first and then falls back to the capsule and the header, so the extra `img_fallbacks` field does not change that page.
+Lookups run four at a time. Successful results are stored together in one Workers Cache API entry for about a day (`Cache-Control: public, max-age=86400`), so a shelf spends two cache calls rather than one per game. Failures are not stored, and the next request can try them again. The Cache API keeps that entry in the data center that wrote it. The shelf response itself is still `Cache-Control: public, max-age=1800`.
+
+The games page already uses `img` first and then `img_fallbacks`, so this does not require a change to that page.
 
 Check the mapping with:
 
@@ -54,3 +68,5 @@ npx wrangler deploy
 ```
 
 Leave the account id out of `wrangler.toml`. Wrangler uses the account you are logged in to.
+
+GitHub Actions runs `worker.test.mjs` on pull requests and on pushes to `main`. That workflow does not deploy this Worker. Cloudflare Pages publishes the static site; it does not publish this Worker. Deploy it by hand with the command above.

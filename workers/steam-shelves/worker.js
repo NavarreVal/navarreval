@@ -1,4 +1,16 @@
 const STEAM_ART = "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/";
+const STORE_DETAILS = "https://store.steampowered.com/api/appdetails";
+const ART_CACHE_URL = "https://steam-shelves.internal/store-art-v1";
+
+const STEAM_IMAGE_HOSTS = new Set([
+  "shared.cloudflare.steamstatic.com",
+  "shared.akamai.steamstatic.com",
+  "shared.steamstatic.com"
+]);
+
+export const STORE_ART_CONCURRENCY = 4;
+export const STORE_ART_TIMEOUT_MS = 2500;
+export const STORE_ART_CACHE_SECONDS = 86400;
 
 export function steamArt(appid) {
   const base = STEAM_ART + appid + "/";
@@ -11,8 +23,198 @@ export function steamArt(appid) {
   };
 }
 
+// HTTPS URLs on the hosts already listed in the site img-src. Anything else
+// is dropped so a store response cannot point the shelf at a new host.
+export function acceptedSteamImage(value) {
+  if (typeof value !== "string") return "";
+  const trimmed = value.trim();
+  if (!trimmed) return "";
+  let url;
+  try {
+    url = new URL(trimmed);
+  } catch (e) {
+    return "";
+  }
+  if (url.protocol !== "https:") return "";
+  if (url.username || url.password) return "";
+  if (url.port) return "";
+  if (!STEAM_IMAGE_HOSTS.has(url.hostname)) return "";
+  return url.href;
+}
+
+// header_image is the large art the shelves show. capsule_image is only a
+// fallback. With no usable store URL, the result is the unhashed header and
+// capsules steamArt already built.
+export function artForGame(appid, storeData) {
+  const base = steamArt(appid);
+  const header = acceptedSteamImage(storeData && storeData.header_image);
+  const capsule = acceptedSteamImage(storeData && storeData.capsule_image);
+  if (!header && !capsule) return base;
+  const img = header || base.img;
+  const img_fallbacks = [];
+  function push(url) {
+    if (url && url !== img && img_fallbacks.indexOf(url) === -1) img_fallbacks.push(url);
+  }
+  push(capsule);
+  base.img_fallbacks.forEach(push);
+  if (header) push(base.img);
+  return { img: img, img_fallbacks: img_fallbacks };
+}
+
+function appIdKey(value) {
+  if (typeof value === "number" && Number.isSafeInteger(value) && value > 0) return String(value);
+  if (typeof value === "string" && /^[1-9]\d*$/.test(value)) return value;
+  return "";
+}
+
+function artCacheRequest() {
+  return new Request(ART_CACHE_URL);
+}
+
+function artworkCache() {
+  try {
+    if (typeof caches !== "undefined" && caches && caches.default) return caches.default;
+  } catch (e) {
+    return null;
+  }
+  return null;
+}
+
+async function readArtworkCache(cache) {
+  if (!cache) return {};
+  try {
+    const hit = await cache.match(artCacheRequest());
+    if (!hit) return {};
+    const body = await hit.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) return {};
+    return body;
+  } catch (e) {
+    return {};
+  }
+}
+
+async function writeArtworkCache(cache, body, ctx) {
+  if (!cache) return;
+  let write;
+  try {
+    write = Promise.resolve(cache.put(artCacheRequest(), new Response(JSON.stringify(body), {
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "public, max-age=" + STORE_ART_CACHE_SECONDS
+      }
+    }))).catch(function () {});
+  } catch (e) {
+    return;
+  }
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(write);
+  else await write;
+}
+
+function storeDetailsUrl(appid) {
+  return STORE_DETAILS + "?appids=" + encodeURIComponent(appid) + "&filters=basic";
+}
+
+async function fetchStoreImages(appid) {
+  try {
+    const response = await fetch(storeDetailsUrl(appid), {
+      headers: {
+        Accept: "application/json",
+        "User-Agent": "navarreval-steam-shelves"
+      },
+      signal: AbortSignal.timeout(STORE_ART_TIMEOUT_MS)
+    });
+    if (!response.ok) return null;
+    const body = await response.json();
+    if (!body || typeof body !== "object") return null;
+    const entry = body[appid];
+    if (!entry || entry.success !== true || !entry.data || typeof entry.data !== "object" || Array.isArray(entry.data)) return null;
+    return {
+      header: acceptedSteamImage(entry.data.header_image),
+      capsule: acceptedSteamImage(entry.data.capsule_image)
+    };
+  } catch (e) {
+    return null;
+  }
+}
+
+async function mapPool(items, limit, fn) {
+  let cursor = 0;
+  async function run() {
+    while (cursor < items.length) {
+      const index = cursor;
+      cursor += 1;
+      await fn(items[index]);
+    }
+  }
+  const workers = [];
+  const count = Math.min(limit, items.length);
+  for (let i = 0; i < count; i++) workers.push(run());
+  await Promise.all(workers);
+}
+
+// One Cache API entry for every app already resolved. A shelf then costs two
+// cache calls rather than one per game. Failures are left out of the entry
+// so the next request can try them again. The shelf still renders if this throws.
+export async function resolveArtwork(appids, ctx) {
+  const ids = [];
+  for (const raw of appids) {
+    const id = appIdKey(raw);
+    if (id && ids.indexOf(id) === -1) ids.push(id);
+  }
+  const resolved = new Map();
+  try {
+    const cache = artworkCache();
+    const stored = await readArtworkCache(cache);
+    const missing = [];
+    for (const id of ids) {
+      if (Object.prototype.hasOwnProperty.call(stored, id)) {
+        const entry = stored[id];
+        const data = entry && typeof entry === "object" ? entry : {};
+        resolved.set(id, artForGame(id, {
+          header_image: data.header,
+          capsule_image: data.capsule
+        }));
+      } else {
+        missing.push(id);
+      }
+    }
+    const fresh = {};
+    await mapPool(missing, STORE_ART_CONCURRENCY, async function (id) {
+      try {
+        const found = await fetchStoreImages(id);
+        if (!found) {
+          resolved.set(id, steamArt(id));
+          return;
+        }
+        fresh[id] = { header: found.header, capsule: found.capsule };
+        resolved.set(id, artForGame(id, {
+          header_image: found.header,
+          capsule_image: found.capsule
+        }));
+      } catch (e) {
+        resolved.set(id, steamArt(id));
+      }
+    });
+    if (Object.keys(fresh).length) {
+      const next = {};
+      for (const key of Object.keys(stored)) {
+        const entry = stored[key];
+        if (entry && typeof entry === "object" && !Array.isArray(entry)) next[key] = entry;
+      }
+      for (const key of Object.keys(fresh)) next[key] = fresh[key];
+      await writeArtworkCache(cache, next, ctx);
+    }
+  } catch (e) {
+    // Artwork lookup must not fail the shelf.
+  }
+  for (const id of ids) {
+    if (!resolved.has(id)) resolved.set(id, steamArt(id));
+  }
+  return resolved;
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const cors = {
       "Access-Control-Allow-Origin": "*",
       "Access-Control-Allow-Methods": "GET, OPTIONS",
@@ -80,8 +282,9 @@ export default {
           .slice(0, count);
       }
 
+      const artwork = await resolveArtwork(games.map((g) => g.appid), ctx);
       const out = games.map((g) => {
-        const art = steamArt(g.appid);
+        const art = artwork.get(String(g.appid)) || steamArt(g.appid);
         return {
           appid: g.appid,
           name: g.name || `App ${g.appid}`,
