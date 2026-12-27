@@ -65,18 +65,26 @@ npx wrangler secret put STEAM_ID
 
 From this directory, with Wrangler authenticated to the account that owns the `steam-shelves` Worker.
 
-Stage 1 keeps `https://steam-shelves.navarreval.workers.dev` and preview URLs available while `https://steam-shelves.navarreval.com` comes up:
+Both Wrangler files keep the live compatibility date `2024-09-01` and set no compatibility flags.
+
+Install the zone WAF rule before the custom hostname goes live. Append one Block custom rule. Do not replace existing rules:
+
+```txt
+(http.host eq "spotify-shelves.navarreval.com" or http.host eq "steam-shelves.navarreval.com") and (http.request.uri.path ne "/" or (http.request.method ne "GET" and http.request.method ne "OPTIONS"))
+```
+
+The first deploy uses the transitional config so `https://steam-shelves.navarreval.workers.dev` and preview URLs stay available while `https://steam-shelves.navarreval.com` comes up:
+
+```sh
+npx wrangler deploy --keep-vars --config wrangler.transitional.toml
+```
+
+`wrangler.transitional.toml` sets `workers_dev = true` and `preview_urls = true` on purpose. Adding the custom domain route without those flags would disable the workers.dev address on the next deploy.
+
+After the custom domain responds and the site has switched to it, deploy the default config. That turns workers.dev and preview URLs off, and later default deploys keep them off:
 
 ```sh
 npx wrangler deploy --keep-vars
-```
-
-`wrangler.toml` sets `workers_dev = true` and `preview_urls = true` on purpose. Adding the custom domain route without those flags would disable the workers.dev address on the next deploy.
-
-After the custom domain responds and the site has switched to it, stage 3 turns workers.dev and preview URLs off:
-
-```sh
-npx wrangler deploy --keep-vars --config wrangler.custom-domain-only.toml
 ```
 
 Leave the account id out of both files. Wrangler uses the account you are logged in to. `--keep-vars` leaves dashboard variables in place. Secrets stay bound either way.

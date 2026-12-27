@@ -9,6 +9,9 @@ const files = {
   headers: readFileSync(new URL("../_headers", import.meta.url), "utf8"),
   legal: readFileSync(new URL("../legal/index.html", import.meta.url), "utf8"),
 };
+const steamDefault = readFileSync(new URL("../workers/steam-shelves/wrangler.toml", import.meta.url), "utf8");
+const steamTransitional = readFileSync(new URL("../workers/steam-shelves/wrangler.transitional.toml", import.meta.url), "utf8");
+const steamReadme = readFileSync(new URL("../workers/steam-shelves/README.md", import.meta.url), "utf8");
 
 describe("shelf endpoints", () => {
   test("pages and CSP call the custom shelf domains", () => {
@@ -34,5 +37,20 @@ describe("shelf endpoints", () => {
     assert.match(files.legal, /<a href="#copyright">Copyright<\/a>/);
     assert.match(files.legal, /<section id="privacy">/);
     assert.match(files.legal, /<section id="copyright">/);
+  });
+
+  test("default Steam deploy config stays on the live compatibility date and custom domain only", () => {
+    assert.match(steamDefault, /compatibility_date = "2024-09-01"/);
+    assert.equal(steamDefault.includes("compatibility_flags"), false);
+    assert.match(steamDefault, /workers_dev = false/);
+    assert.match(steamDefault, /preview_urls = false/);
+    assert.match(steamTransitional, /compatibility_date = "2024-09-01"/);
+    assert.equal(steamTransitional.includes("compatibility_flags"), false);
+    assert.match(steamTransitional, /workers_dev = true/);
+    assert.match(steamTransitional, /preview_urls = true/);
+    assert.match(
+      steamReadme,
+      /\(http\.host eq "spotify-shelves\.navarreval\.com" or http\.host eq "steam-shelves\.navarreval\.com"\) and \(http\.request\.uri\.path ne "\/" or \(http\.request\.method ne "GET" and http\.request\.method ne "OPTIONS"\)\)/
+    );
   });
 });
