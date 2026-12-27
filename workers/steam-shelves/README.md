@@ -11,9 +11,11 @@ Cloudflare Worker that feeds the Steam shelves on navarreval.com. The games page
 
 `recent` calls Steam `IPlayerService/GetRecentlyPlayedGames`. `most-played` calls `IPlayerService/GetOwnedGames` and returns the games with the highest `playtime_forever`.
 
-Any other `shelf` returns HTTP 400 and `{ "error": "Unknown shelf" }`. `OPTIONS` is allowed for CORS. Any other method returns 405.
+Any other `shelf` returns HTTP 400 and `{ "error": "Unknown shelf" }`. Only `/` is served. `OPTIONS` is allowed for CORS. Any other path returns 404. Any other method returns 405. Those checks run before Steam or the store is called.
 
-Successful responses are cached with `Cache-Control: public, max-age=1800`. Upstream and worker failures use `Cache-Control: no-store`.
+Successful responses are cached with `Cache-Control: public, max-age=1800`, including a Workers Cache API entry keyed only by the normalized `shelf` and `count`. Extra query parameters share that entry. CORS is applied per request after a cache hit. Upstream and worker failures use `Cache-Control: no-store` and are not stored.
+
+Browser requests are allowed only from `https://navarreval.com` and `https://www.navarreval.com`.
 
 ## Artwork
 
@@ -61,12 +63,22 @@ npx wrangler secret put STEAM_ID
 
 ## Deploy
 
-From this directory, with Wrangler authenticated to the account that owns the `steam-shelves` Worker:
+From this directory, with Wrangler authenticated to the account that owns the `steam-shelves` Worker.
+
+Stage 1 keeps `https://steam-shelves.navarreval.workers.dev` and preview URLs available while `https://steam-shelves.navarreval.com` comes up:
 
 ```sh
-npx wrangler deploy
+npx wrangler deploy --keep-vars
 ```
 
-Leave the account id out of `wrangler.toml`. Wrangler uses the account you are logged in to.
+`wrangler.toml` sets `workers_dev = true` and `preview_urls = true` on purpose. Adding the custom domain route without those flags would disable the workers.dev address on the next deploy.
 
-GitHub Actions runs `worker.test.mjs` on pull requests and on pushes to `main`. That workflow does not deploy this Worker. Cloudflare Pages publishes the static site; it does not publish this Worker. Deploy it by hand with the command above.
+After the custom domain responds and the site has switched to it, stage 3 turns workers.dev and preview URLs off:
+
+```sh
+npx wrangler deploy --keep-vars --config wrangler.custom-domain-only.toml
+```
+
+Leave the account id out of both files. Wrangler uses the account you are logged in to. `--keep-vars` leaves dashboard variables in place. Secrets stay bound either way.
+
+GitHub Actions runs `worker.test.mjs` on pull requests and on pushes to `main`. That workflow does not deploy this Worker. Cloudflare Pages publishes the static site; it does not publish this Worker. Deploy it by hand with the commands above.

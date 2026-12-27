@@ -1,3 +1,13 @@
 name = "steam-shelves"
 main = "worker.js"
 compatibility_date = "2026-11-09"
+
+# Stage 1: attach the custom domain while workers.dev and preview URLs stay up.
+# Adding a route would otherwise infer workers_dev = false and take the live
+# workers.dev address down before the site has switched.
+workers_dev = true
+preview_urls = true
+
+[[routes]]
+pattern = "steam-shelves.navarreval.com"
+custom_domain = true

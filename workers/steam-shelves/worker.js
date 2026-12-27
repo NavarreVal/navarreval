@@ -1,6 +1,13 @@
 const STEAM_ART = "https://shared.cloudflare.steamstatic.com/store_item_assets/steam/apps/";
 const STORE_DETAILS = "https://store.steampowered.com/api/appdetails";
 const ART_CACHE_URL = "https://steam-shelves.internal/store-art-v1";
+const SHELF_CACHE_ORIGIN = "https://steam-shelves.internal/shelf-v1";
+const SHELF_CACHE_SECONDS = 1800;
+const ALLOWED_ORIGINS = new Set([
+  "https://navarreval.com",
+  "https://www.navarreval.com"
+]);
+const ALLOWED_SHELVES = ["recent", "most-played"];
 
 const STEAM_IMAGE_HOSTS = new Set([
   "shared.cloudflare.steamstatic.com",
@@ -78,6 +85,82 @@ function artworkCache() {
     return null;
   }
   return null;
+}
+
+function allowedOrigin(request) {
+  const origin = request.headers.get("Origin") || "";
+  return ALLOWED_ORIGINS.has(origin) ? origin : "";
+}
+
+export function corsHeaders(request) {
+  const headers = {
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin"
+  };
+  const origin = allowedOrigin(request);
+  if (origin) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+
+function withCors(response, request) {
+  const headers = new Headers(response.headers);
+  headers.delete("Access-Control-Allow-Origin");
+  const cors = corsHeaders(request);
+  for (const name of Object.keys(cors)) headers.set(name, cors[name]);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: headers
+  });
+}
+
+function shelfCount(url) {
+  return Math.min(Math.max(parseInt(url.searchParams.get("count") || "20", 10) || 20, 1), 50);
+}
+
+function shelfName(url) {
+  return url.searchParams.get("shelf") || "recent";
+}
+
+// Extra query parameters are dropped so they cannot mint a fresh cache entry.
+export function shelfCacheRequest(shelf, count) {
+  return new Request(SHELF_CACHE_ORIGIN + "?shelf=" + encodeURIComponent(shelf) + "&count=" + count);
+}
+
+function cacheableShelfResponse(response) {
+  const headers = new Headers(response.headers);
+  headers.delete("Access-Control-Allow-Origin");
+  headers.delete("Access-Control-Allow-Methods");
+  headers.delete("Access-Control-Allow-Headers");
+  headers.delete("Vary");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: headers
+  });
+}
+
+async function readShelfCache(cache, shelf, count) {
+  if (!cache) return null;
+  try {
+    const hit = await cache.match(shelfCacheRequest(shelf, count));
+    return hit || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function writeShelfCache(cache, shelf, count, response, ctx) {
+  if (!cache || !response || response.status !== 200) return;
+  let write;
+  try {
+    write = Promise.resolve(cache.put(shelfCacheRequest(shelf, count), cacheableShelfResponse(response.clone()))).catch(function () {});
+  } catch (e) {
+    return;
+  }
+  if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(write);
+  else await write;
 }
 
 async function readArtworkCache(cache) {
@@ -215,11 +298,11 @@ export async function resolveArtwork(appids, ctx) {
 
 export default {
   async fetch(request, env, ctx) {
-    const cors = {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type"
-    };
+    const cors = corsHeaders(request);
+    const url = new URL(request.url);
+    if (url.pathname !== "/") {
+      return new Response("Not found", { status: 404, headers: cors });
+    }
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: cors });
     }
@@ -227,16 +310,18 @@ export default {
       return new Response("Method not allowed", { status: 405, headers: cors });
     }
 
-    const url = new URL(request.url);
-    const shelf = url.searchParams.get("shelf") || "recent";
-    const count = Math.min(Math.max(parseInt(url.searchParams.get("count") || "20", 10) || 20, 1), 50);
-    const allowed = ["recent", "most-played"];
-    if (!allowed.includes(shelf)) {
+    const shelf = shelfName(url);
+    const count = shelfCount(url);
+    if (!ALLOWED_SHELVES.includes(shelf)) {
       return new Response(JSON.stringify({ error: "Unknown shelf" }), {
         status: 400,
         headers: { ...cors, "Content-Type": "application/json" }
       });
     }
+
+    const cache = artworkCache();
+    const cached = await readShelfCache(cache, shelf, count);
+    if (cached) return withCors(cached, request);
 
     const key = env.STEAM_WEB_API_KEY;
     const steamid = env.STEAM_ID || "76561198008495949";
@@ -297,13 +382,15 @@ export default {
         };
       });
 
-      return new Response(JSON.stringify({ shelf, count: out.length, games: out }), {
+      const response = new Response(JSON.stringify({ shelf, count: out.length, games: out }), {
         headers: {
           ...cors,
           "Content-Type": "application/json; charset=utf-8",
-          "Cache-Control": "public, max-age=1800"
+          "Cache-Control": "public, max-age=" + SHELF_CACHE_SECONDS
         }
       });
+      await writeShelfCache(cache, shelf, count, response, ctx);
+      return response;
     } catch (e) {
       return new Response(JSON.stringify({ error: "Worker failure" }), {
         status: 500,
