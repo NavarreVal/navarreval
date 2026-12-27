@@ -25,10 +25,10 @@
         The "reading" value below is only the fallback if that fails.
         Playing is not stored here. It loads the first game from the same
         Steam shelf as passion/video-games.html Recently played
-        (https://steam-shelves.navarreval.workers.dev?shelf=recent&count=12).
+        (https://steam-shelves.navarreval.com?shelf=recent&count=12).
         Listening is not stored here. It loads the three newest tracks from
         the same Spotify shelf as passion/music.html
-        (https://spotify-shelves.navarreval.workers.dev?shelf=recent).
+        (https://spotify-shelves.navarreval.com?shelf=recent).
       -->
       <script type="application/json" id="personal-now">
         {
@@ -530,7 +530,7 @@
 
       var playing = document.querySelector('[data-now="playing"]');
       if (playing) {
-        fetch("https://steam-shelves.navarreval.workers.dev?shelf=recent&count=12")
+        fetch("https://steam-shelves.navarreval.com?shelf=recent&count=12")
           .then(function (res) {
             if (!res.ok) throw new Error(String(res.status));
             return res.json();
@@ -547,7 +547,7 @@
       }
 
       var listening = document.getElementById("now-listening");
-      fetch("https://spotify-shelves.navarreval.workers.dev?shelf=recent&count=6")
+      fetch("https://spotify-shelves.navarreval.com?shelf=recent&count=6")
         .then(function (res) {
           if (!res.ok) throw new Error(String(res.status));
           return res.json();

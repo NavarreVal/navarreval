@@ -14,6 +14,16 @@ const ENV = {
   STEAM_WEB_API_KEY: "test-key",
   STEAM_ID: "76561198000000000",
 };
+const SITE_ORIGIN = "https://navarreval.com";
+const WWW_ORIGIN = "https://www.navarreval.com";
+
+function shelfRequest(path, init = {}) {
+  const headers = new Headers(init.headers || {});
+  if (!headers.has("Origin") && init.origin !== null) {
+    headers.set("Origin", init.origin || SITE_ORIGIN);
+  }
+  return new Request("https://steam-shelves.example" + path, { ...init, headers });
+}
 
 const DRAGON = {
   appid: 1374490,
@@ -77,7 +87,7 @@ async function withFetch(handler, run) {
 async function shelf(query, handler) {
   return withFetch(handler, async (calls) => {
     const response = await worker.fetch(
-      new Request("https://steam-shelves.example/" + query),
+      shelfRequest("/" + query),
       ENV
     );
     const body = await response.json();
@@ -115,7 +125,7 @@ test("a hashed store header_image is the shelf image", async () => {
   });
 
   assert.equal(recent.response.status, 200);
-  assert.equal(recent.response.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.equal(recent.response.headers.get("Access-Control-Allow-Origin"), SITE_ORIGIN);
   assert.equal(recent.response.headers.get("Cache-Control"), "public, max-age=1800");
   assert.equal(recent.body.shelf, "recent");
   assert.ok(recent.body.games.length > 0);
@@ -219,7 +229,7 @@ test("store lookup failure keeps the unhashed artwork and the shelf", async () =
   } finally {
     delete globalThis.caches;
   }
-  assert.equal(cache.headers.length, 0);
+  assert.equal(cache.headers.includes("public, max-age=" + STORE_ART_CACHE_SECONDS), false);
 });
 
 test("image hosts outside the site allow list are not used", async () => {
@@ -277,17 +287,24 @@ test("a cached store image is not requested again", async () => {
     return Response.json({ response: { games: [DRAGON] } });
   };
   try {
-    const first = await worker.fetch(new Request("https://steam-shelves.example/?shelf=recent"), ENV);
+    const first = await worker.fetch(shelfRequest("/?shelf=recent"), ENV);
     const firstBody = await first.json();
     assert.equal(firstBody.games[0].img, DRAGON_HEADER);
     assert.equal(storeCalls, 1);
-    assert.deepEqual(cache.headers, ["public, max-age=" + STORE_ART_CACHE_SECONDS]);
+    assert.ok(cache.headers.includes("public, max-age=" + STORE_ART_CACHE_SECONDS));
+    assert.ok(cache.headers.includes("public, max-age=1800"));
 
-    const second = await worker.fetch(new Request("https://steam-shelves.example/?shelf=recent"), ENV);
+    const second = await worker.fetch(shelfRequest("/?shelf=recent"), ENV);
     const secondBody = await second.json();
     assert.equal(secondBody.games[0].img, DRAGON_HEADER);
     assert.equal(storeCalls, 1);
     assert.ok(secondBody.games.length > 0);
+
+    const third = await worker.fetch(shelfRequest("/?shelf=recent&count=5"), ENV);
+    const thirdBody = await third.json();
+    assert.equal(thirdBody.games[0].img, DRAGON_HEADER);
+    assert.equal(storeCalls, 1);
+    assert.ok(thirdBody.games.length > 0);
   } finally {
     globalThis.fetch = previous;
     delete globalThis.caches;
@@ -320,21 +337,21 @@ test("store lookups run with bounded concurrency", async () => {
 
 test("shelf status codes stay the same when artwork is not involved", async () => {
   const options = await worker.fetch(
-    new Request("https://steam-shelves.example/", { method: "OPTIONS" }),
+    shelfRequest("/", { method: "OPTIONS" }),
     ENV
   );
   assert.equal(options.status, 200);
-  assert.equal(options.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.equal(options.headers.get("Access-Control-Allow-Origin"), SITE_ORIGIN);
   assert.equal(options.headers.get("Access-Control-Allow-Methods"), "GET, OPTIONS");
 
-  const missing = await worker.fetch(new Request("https://steam-shelves.example/"), {});
+  const missing = await worker.fetch(shelfRequest("/"), {});
   assert.equal(missing.status, 500);
 
-  const unknown = await worker.fetch(new Request("https://steam-shelves.example/?shelf=nope"), ENV);
+  const unknown = await worker.fetch(shelfRequest("/?shelf=nope"), ENV);
   assert.equal(unknown.status, 400);
 
   const posted = await worker.fetch(
-    new Request("https://steam-shelves.example/", { method: "POST" }),
+    shelfRequest("/", { method: "POST" }),
     ENV
   );
   assert.equal(posted.status, 405);
@@ -344,6 +361,86 @@ test("shelf status codes stay the same when artwork is not involved", async () =
   assert.equal(upstream.response.headers.get("Cache-Control"), "no-store");
   assert.equal(upstream.calls.length, 1);
   assert.match(upstream.calls[0], /GetRecentlyPlayedGames/);
+});
+
+test("only the root path and GET or OPTIONS are served before Steam is called", async () => {
+  await withFetch(async (href) => {
+    throw new Error("upstream should not run for " + href);
+  }, async (calls) => {
+    const missingPath = await worker.fetch(shelfRequest("/shelves"), ENV);
+    assert.equal(missingPath.status, 404);
+    const nested = await worker.fetch(shelfRequest("/extra?shelf=recent"), ENV);
+    assert.equal(nested.status, 404);
+    const posted = await worker.fetch(shelfRequest("/?shelf=recent", { method: "POST" }), ENV);
+    assert.equal(posted.status, 405);
+    const headed = await worker.fetch(shelfRequest("/", { method: "HEAD" }), ENV);
+    assert.equal(headed.status, 405);
+    const optionsOffRoot = await worker.fetch(shelfRequest("/nope", { method: "OPTIONS" }), ENV);
+    assert.equal(optionsOffRoot.status, 404);
+    assert.equal(calls.length, 0);
+  });
+});
+
+test("CORS is limited to the site origins and is applied after a cache hit", async () => {
+  const cache = memoryCache();
+  globalThis.caches = { default: cache };
+  const previous = globalThis.fetch;
+  let steamCalls = 0;
+  globalThis.fetch = async (url) => {
+    const href = String(url);
+    if (href.includes("GetRecentlyPlayedGames")) {
+      steamCalls += 1;
+      return Response.json({ response: { games: [DRAGON] } });
+    }
+    return Response.json(storePayload(DRAGON.appid, {
+      header_image: DRAGON_HEADER,
+      capsule_image: DRAGON_CAPSULE,
+    }));
+  };
+  try {
+    const apex = await worker.fetch(shelfRequest("/?shelf=recent&count=4"), ENV);
+    assert.equal(apex.status, 200);
+    assert.equal(apex.headers.get("Access-Control-Allow-Origin"), SITE_ORIGIN);
+    assert.equal(apex.headers.get("Vary"), "Origin");
+    const apexBody = await apex.json();
+    assert.ok(apexBody.games.length > 0);
+
+    const www = await worker.fetch(shelfRequest("/?shelf=recent&count=4&utm=1", { origin: WWW_ORIGIN }), ENV);
+    assert.equal(www.status, 200);
+    assert.equal(www.headers.get("Access-Control-Allow-Origin"), WWW_ORIGIN);
+    const wwwBody = await www.json();
+    assert.ok(wwwBody.games.length > 0);
+    assert.equal(steamCalls, 1);
+
+    const denied = await worker.fetch(shelfRequest("/?shelf=recent&count=4", { origin: "https://evil.example" }), ENV);
+    assert.equal(denied.status, 200);
+    assert.equal(denied.headers.get("Access-Control-Allow-Origin"), null);
+    assert.equal(steamCalls, 1);
+
+    const stored = [...cache.headers];
+    assert.ok(stored.includes("public, max-age=1800"));
+  } finally {
+    globalThis.fetch = previous;
+    delete globalThis.caches;
+  }
+});
+
+test("errors and unknown shelves are not stored in the shelf cache", async () => {
+  const cache = memoryCache();
+  globalThis.caches = { default: cache };
+  try {
+    const unknown = await worker.fetch(shelfRequest("/?shelf=nope"), ENV);
+    assert.equal(unknown.status, 400);
+    const missing = await worker.fetch(shelfRequest("/"), {});
+    assert.equal(missing.status, 500);
+    await withFetch(async () => new Response("no", { status: 503 }), async () => {
+      const upstream = await worker.fetch(shelfRequest("/?shelf=recent"), ENV);
+      assert.equal(upstream.status, 502);
+    });
+    assert.equal(cache.headers.length, 0);
+  } finally {
+    delete globalThis.caches;
+  }
 });
 
 test("resolveArtwork falls back per game when the cache cannot be read", async () => {
