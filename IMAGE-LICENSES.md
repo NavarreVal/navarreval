@@ -4,7 +4,7 @@ Third-party and notable images on navarreval.com, with source and license status
 Images not listed here are the site owner's own photos, screenshots, or graphics.
 Nothing has been deleted or replaced; open items are marked **source unknown**.
 
-Last updated December 13, 2026.
+Last updated December 28, 2026.
 
 ## Church media
 
@@ -55,6 +55,7 @@ Last updated December 13, 2026.
 |---|---|---|---|
 | `images/personal/crew/security.webp` | `personal/index.html` | CAPT's own crew artwork: illustrated portrait of the security officer, provided by CAPT (December 5, 2026). Center-cropped square, resized to 480×480 WebP, metadata stripped. | Owned by CAPT. Illustrated character, not a photo of a real person. Same basis as the other crew portraits. |
 | `images/personal/crew/liaison.webp` | `personal/index.html` | CAPT's own crew artwork: illustrated portrait of the Earth liaison, provided by CAPT (December 5, 2026). It replaces the earlier `steward.webp` portrait, which was removed because nothing else referenced it. Center-cropped square, resized to 480×480 WebP, metadata stripped. | Owned by CAPT. Illustrated character, not a photo of a real person. Same basis as the other crew portraits. |
+| `images/personal/crew/shipwright.webp` | `personal/index.html` | CAPT's own crew artwork: illustrated portrait of the shipwright, provided by CAPT (December 28, 2026). Approved 480×480 WebP, committed unchanged. | Owned by CAPT. Illustrated character, not a photo of a real person. Same basis as the other crew portraits. |
 
 ## Stock images
 
