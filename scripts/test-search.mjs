@@ -25,6 +25,11 @@ if (!raw.includes("/bucket-list")) {
   process.exit(1);
 }
 
+if (!raw.includes("/hermes-jessica/privacy")) {
+  console.error("Index is missing /hermes-jessica/privacy");
+  process.exit(1);
+}
+
 const bucketHtml = fs.readFileSync(path.join(ROOT, "bucket-list/index.html"), "utf8");
 if (!bucketHtml.includes('<meta name="robots" content="noindex, nofollow">')) {
   console.error("bucket-list noindex robots meta changed");

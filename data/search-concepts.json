@@ -64,6 +64,9 @@
     },
     "/legal": {
       "lead": "legal terms privacy policy copyright license notice data"
+    },
+    "/hermes-jessica/privacy": {
+      "lead": "privacy policy hermes jessica calendar household assistant"
     }
   }
 }
