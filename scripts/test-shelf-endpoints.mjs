@@ -47,6 +47,8 @@ describe("shelf endpoints", () => {
     assert.match(files.privacy, /Hermes Jessica's use and transfer of information received from Google APIs adheres to the <a href="https:\/\/developers.google.com\/terms\/api-services-user-data-policy">Google API Services User Data Policy<\/a>, including the Limited Use requirements\./);
     assert.match(files.privacy, /href="https:\/\/myaccount.google.com\/permissions"/);
     assert.match(files.privacy, /mailto:info@NavarreVal.com/);
+    assert.match(files.privacy, /xAI/);
+    assert.match(files.privacy, /Slack/);
     assert.equal(files.privacy.includes("fonts.googleapis.com"), false);
     assert.equal(files.privacy.includes("googletagmanager"), false);
   });
