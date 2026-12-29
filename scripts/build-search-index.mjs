@@ -38,6 +38,7 @@ const SECTIONS = {
   "/passion/shooting": "Shooting",
   "/passion/video-games": "Video Games",
   "/legal": "Legal",
+  "/privacy": "Privacy",
   "/bucket-list": "Bucket List"
 };
 
@@ -237,7 +238,7 @@ function conceptFor(url) {
 }
 
 function discover() {
-  const queue = ["/", "/professional", "/passion", "/personal", "/bucket-list"];
+  const queue = ["/", "/professional", "/passion", "/personal", "/bucket-list", "/privacy"];
   const seenFiles = new Set();
   const pages = [];
   const seenUrls = new Set();
