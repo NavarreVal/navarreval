@@ -210,11 +210,11 @@ test("the dnd host still rewrites instead of answering 410", async () => {
   assert.equal(await res.text(), "campaign");
 });
 
-test("copyright 301 to the legal anchors", async () => {
+test("privacy and copyright 301 to the legal anchors", async () => {
   const cases = [
-    ["https://navarreval.com/copyright", "/legal/#copyright"],
-    ["https://navarreval.com/copyright/", "/legal/#copyright"],
-    ["https://navarreval.com/copyright.html", "/legal/#copyright"],
+    ["https://navarreval.com/privacy", "/legal/#privacy"],
+    ["https://navarreval.com/privacy/", "/legal/#privacy"],
+    ["https://navarreval.com/privacy.html", "/legal/#privacy"],
     ["https://abc123.navarreval.pages.dev/copyright", "/legal/#copyright"],
     ["https://abc123.navarreval.pages.dev/copyright/", "/legal/#copyright"],
     ["https://abc123.navarreval.pages.dev/copyright.html", "/legal/#copyright"],
@@ -229,22 +229,6 @@ test("copyright 301 to the legal anchors", async () => {
     });
     assert.equal(res.status, 301);
     assert.equal(res.headers.get("Location"), location);
-  }
-});
-
-test("privacy paths reach the asset lookup", async () => {
-  for (const path of ["/privacy", "/privacy/", "/privacy.html"]) {
-    assert.equal(legalFragmentRedirect(path), null, path);
-    let nextCalled = false;
-    const res = await onRequest({
-      request: new Request("https://navarreval.com" + path),
-      next() {
-        nextCalled = true;
-        return new Response("asset", { status: 200 });
-      },
-    });
-    assert.equal(nextCalled, true, path);
-    assert.equal(res.status, 200, path);
   }
 });
 
