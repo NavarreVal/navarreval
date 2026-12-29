@@ -8,7 +8,7 @@ const files = {
   games: readFileSync(new URL("../passion/video-games.html", import.meta.url), "utf8"),
   headers: readFileSync(new URL("../_headers", import.meta.url), "utf8"),
   legal: readFileSync(new URL("../legal/index.html", import.meta.url), "utf8"),
-  privacy: readFileSync(new URL("../privacy.html", import.meta.url), "utf8"),
+  privacy: readFileSync(new URL("../hermes-jessica/privacy.html", import.meta.url), "utf8"),
 };
 const steamDefault = readFileSync(new URL("../workers/steam-shelves/wrangler.toml", import.meta.url), "utf8");
 const steamTransitional = readFileSync(new URL("../workers/steam-shelves/wrangler.transitional.toml", import.meta.url), "utf8");
@@ -42,7 +42,7 @@ describe("shelf endpoints", () => {
 
   test("Hermes Jessica privacy page is public and names the existing contact", () => {
     assert.match(files.privacy, /<title>Privacy Policy, Hermes Jessica<\/title>/);
-    assert.match(files.privacy, /<link rel="canonical" href="https:\/\/navarreval.com\/privacy">/);
+    assert.match(files.privacy, /<link rel="canonical" href="https:\/\/navarreval.com\/hermes-jessica\/privacy">/);
     assert.equal(files.privacy.includes("noindex"), false);
     assert.match(files.privacy, /Hermes Jessica's use and transfer of information received from Google APIs adheres to the <a href="https:\/\/developers.google.com\/terms\/api-services-user-data-policy">Google API Services User Data Policy<\/a>, including the Limited Use requirements\./);
     assert.match(files.privacy, /href="https:\/\/myaccount.google.com\/permissions"/);

@@ -25,8 +25,8 @@ if (!raw.includes("/bucket-list")) {
   process.exit(1);
 }
 
-if (!raw.includes("/privacy")) {
-  console.error("Index is missing /privacy");
+if (!raw.includes("/hermes-jessica/privacy")) {
+  console.error("Index is missing /hermes-jessica/privacy");
   process.exit(1);
 }
 
