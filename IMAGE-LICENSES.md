@@ -86,6 +86,7 @@ Hidden page. Photos are freely licensed Wikimedia Commons files, downloaded, res
 | `images/bucket-list/nauvoo-temple-side.webp`, `.jpg` | [Nauvoo Temple02](https://commons.wikimedia.org/wiki/File:Nauvoo_Temple02.jpg) | Connelly Brown | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `images/bucket-list/sacred-grove-palmyra.webp`, `.jpg` | [The "Sacred Grove"](https://commons.wikimedia.org/wiki/File:The_%22Sacred_Grove%22.jpg) | Ashleywood3 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `images/bucket-list/carthage-jail-southwest.webp`, `.jpg` | [Carthage Jail from southwest](https://commons.wikimedia.org/wiki/File:Carthage_Jail_from_southwest.jpg) | Nyttend | Public domain (released by the photographer). [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) |
+| `images/bucket-list/byu-jerusalem-center-kidron.webp`, `.jpg` | [Kidron jerusalem (10)](https://commons.wikimedia.org/wiki/File:Kidron_jerusalem_(10).JPG) | Sir kiss | Public domain (released by the photographer). [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) |
 
 ## Book covers (`/passion/reading`)
 

@@ -447,6 +447,35 @@
       facts: [],
       image: {},
       credit: {}
+    },
+    {
+      name: "BYU Jerusalem Center",
+      city: "Jerusalem, Israel",
+      category: "Church history site",
+      status: "Not yet",
+      dateDone: "",
+      notes: "Passport needed",
+      tagline: "Gardens on Mount Scopus, above the Old City.",
+      facts: [
+        "The BYU Jerusalem Center for Near Eastern Studies stands on Mount Scopus, overlooking the Mount of Olives, the Kidron Valley, and the Old City.",
+        "The eight-level building covers 125,000 square feet and sits among five acres of landscaped gardens.",
+        "The upper level holds a recital and special events auditorium with an organ."
+      ],
+      image: {
+        webp: "/images/bucket-list/byu-jerusalem-center-kidron.webp",
+        jpeg: "/images/bucket-list/byu-jerusalem-center-kidron.jpg",
+        alt: "BYU Jerusalem Center on a hillside, a pale stone building with a long row of arches and terraced gardens",
+        width: 1600,
+        height: 1064,
+        focus: "center 38%"
+      },
+      credit: {
+        author: "Sir kiss",
+        authorUrl: "https://commons.wikimedia.org/wiki/User:Sir_kiss",
+        license: "Public domain",
+        licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Kidron_jerusalem_(10).JPG"
+      }
     }
   ];
 
