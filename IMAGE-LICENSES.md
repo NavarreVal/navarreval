@@ -4,7 +4,7 @@ Third-party and notable images on navarreval.com, with source and license status
 Images not listed here are the site owner's own photos, screenshots, or graphics.
 Nothing has been deleted or replaced; open items are marked **source unknown**.
 
-Last updated December 28, 2026.
+Last updated December 31, 2026.
 
 ## Church media
 
@@ -87,6 +87,11 @@ Hidden page. Photos are freely licensed Wikimedia Commons files, downloaded, res
 | `images/bucket-list/sacred-grove-palmyra.webp`, `.jpg` | [The "Sacred Grove"](https://commons.wikimedia.org/wiki/File:The_%22Sacred_Grove%22.jpg) | Ashleywood3 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | `images/bucket-list/carthage-jail-southwest.webp`, `.jpg` | [Carthage Jail from southwest](https://commons.wikimedia.org/wiki/File:Carthage_Jail_from_southwest.jpg) | Nyttend | Public domain (released by the photographer). [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) |
 | `images/bucket-list/byu-jerusalem-center-kidron.webp`, `.jpg` | [Kidron jerusalem (10)](https://commons.wikimedia.org/wiki/File:Kidron_jerusalem_(10).JPG) | Sir kiss | Public domain (released by the photographer). [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) |
+| `images/bucket-list/tomb-of-the-unknown-soldier-arlington.webp`, `.jpg` | [Tomb of the Unknowns, Arlington National Cemetery, Arlington, Virginia LCCN2011630826](https://commons.wikimedia.org/wiki/File:Tomb_of_the_Unknowns,_Arlington_National_Cemetery,_Arlington,_Virginia_LCCN2011630826.tif) | Carol M. Highsmith | Public domain (dedicated by the photographer; Library of Congress Highsmith Archive). [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) |
+| `images/bucket-list/baked-alaska-oceanaire.webp`, `.jpg` | [Baked Alaska at the Oceannaire in San Diego, California (8727198792)](https://commons.wikimedia.org/wiki/File:Baked_Alaska_at_the_Oceannaire_in_San_Diego,_California_(8727198792).jpg) | vxla | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| `images/bucket-list/mco-strathmore-concert.webp`, `.jpg` | [MCO at The Music Center at Strathmore in June 2016](https://commons.wikimedia.org/wiki/File:MCO_at_The_Music_Center_at_Strathmore_in_June_2016.jpg) | CEvansMCO | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `images/bucket-list/tule-elk-bull-point-reyes.webp`, `.jpg` | [Tule elk bull with fully-grown antlers](https://commons.wikimedia.org/wiki/File:Tule_elk_bull_with_fully-grown_antlers.jpg) | Krunal Desai | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| `images/bucket-list/hunting-compound-bow-quiver.webp`, `.jpg` | [Jagd-Compound-Bogen mit Köcher und Jagdpfeilen](https://commons.wikimedia.org/wiki/File:Jagd-Compound-Bogen_mit_K%C3%B6cher_und_Jagdpfeilen.jpg) | Micron67 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 ## Book covers (`/passion/reading`)
 
