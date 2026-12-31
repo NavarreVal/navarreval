@@ -413,28 +413,33 @@
       }
     },
     {
-      name: "Go on an elk hunt",
-      city: "",
-      category: "Hunt",
+      name: "Tomb of the Unknown Soldier",
+      city: "Arlington National Cemetery, Arlington, VA",
+      category: "Monument",
       status: "Not yet",
       dateDone: "",
-      notes: "",
-      tagline: "Not a building. A hunt for elk.",
-      facts: [],
-      image: {},
-      credit: {}
-    },
-    {
-      name: "Go on an archery hunt",
-      city: "",
-      category: "Hunt",
-      status: "Not yet",
-      dateDone: "",
-      notes: "",
-      tagline: "Not a rifle season. A hunt with a bow.",
-      facts: [],
-      image: {},
-      credit: {}
+      notes: "Pair with the DC cathedral trip",
+      tagline: "White marble on the hill. The west face names no one.",
+      facts: [
+        "On 11 November 1921 an unidentified American World War I service member was buried in the Tomb at Arlington National Cemetery. Unknowns from World War II and Korea were interred in 1958.",
+        "The marble sarcophagus, placed in 1932, shows Peace, Victory, and Valor on the east face. The west face reads: \"Here rests in honored glory an American soldier known but to God.\"",
+        "Soldiers of the 3rd U.S. Infantry Regiment, The Old Guard, have guarded the Tomb around the clock since 1937. The sentinel walks 21 steps, then stands for 21 seconds."
+      ],
+      image: {
+        webp: "/images/bucket-list/tomb-of-the-unknown-soldier-arlington.webp",
+        jpeg: "/images/bucket-list/tomb-of-the-unknown-soldier-arlington.jpg",
+        alt: "Tomb of the Unknown Soldier at Arlington National Cemetery, a white marble sarcophagus with a wreath, soldiers in dress uniform nearby",
+        width: 1600,
+        height: 1256,
+        focus: "center"
+      },
+      credit: {
+        author: "Carol M. Highsmith",
+        authorUrl: "https://www.loc.gov/pictures/item/2011630826/",
+        license: "Public domain",
+        licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Tomb_of_the_Unknowns,_Arlington_National_Cemetery,_Arlington,_Virginia_LCCN2011630826.tif"
+      }
     },
     {
       name: "Eat a baked Alaska",
@@ -445,8 +450,50 @@
       notes: "",
       tagline: "Cake and ice cream under a torched meringue. Hot outside, cold inside.",
       facts: [],
-      image: {},
-      credit: {}
+      image: {
+        webp: "/images/bucket-list/baked-alaska-oceanaire.webp",
+        jpeg: "/images/bucket-list/baked-alaska-oceanaire.jpg",
+        alt: "A baked Alaska on a restaurant plate, swirled meringue catching blue flame as it is torched",
+        width: 1600,
+        height: 1063,
+        focus: "center"
+      },
+      credit: {
+        author: "vxla",
+        authorUrl: "https://www.flickr.com/people/14812197@N00",
+        license: "CC BY 2.0",
+        licenseUrl: "https://creativecommons.org/licenses/by/2.0/",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Baked_Alaska_at_the_Oceannaire_in_San_Diego,_California_(8727198792).jpg"
+      }
+    },
+    {
+      name: "See a Millennial Choirs & Orchestras (MCO) Christmas concert live (O Holy Night, arr. Brandon Stewart)",
+      city: "MCO Christmas concert venue (check tour dates)",
+      category: "Music / concert",
+      status: "Not yet",
+      dateDone: "",
+      notes: "Inspired by a Charlie Smith Channel reel: https://www.instagram.com/reel/DgutMLFoap5/",
+      tagline: "Youth choirs, an adult choir, and a symphony orchestra. Christmas in a concert hall.",
+      facts: [
+        "Brett and Brandon Stewart founded Millennial Choirs & Orchestras in 2007. Each locale has four youth choirs, an auditioned adult choir, and a symphony orchestra.",
+        "MCO released the album O Holy Night in 2012. It stayed in the top 10 of Billboard's Traditional Classical chart for seven weeks.",
+        "Millennial Music Publishing lists Brandon Stewart as the arranger of O Holy Night, for choir with piano or orchestra."
+      ],
+      image: {
+        webp: "/images/bucket-list/mco-strathmore-concert.webp",
+        jpeg: "/images/bucket-list/mco-strathmore-concert.jpg",
+        alt: "Millennial Choirs and Orchestras on a concert-hall stage, choir risers and orchestra before a packed audience",
+        width: 1600,
+        height: 1067,
+        focus: "center 42%"
+      },
+      credit: {
+        author: "CEvansMCO",
+        authorUrl: "https://commons.wikimedia.org/wiki/User:CEvansMCO",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:MCO_at_The_Music_Center_at_Strathmore_in_June_2016.jpg"
+      }
     },
     {
       name: "BYU Jerusalem Center",
@@ -475,6 +522,56 @@
         license: "Public domain",
         licenseUrl: "https://creativecommons.org/publicdomain/mark/1.0/",
         sourceUrl: "https://commons.wikimedia.org/wiki/File:Kidron_jerusalem_(10).JPG"
+      }
+    },
+    {
+      name: "Go on an elk hunt",
+      city: "",
+      category: "Hunt",
+      status: "Not yet",
+      dateDone: "",
+      notes: "",
+      tagline: "Not a building. A hunt for elk.",
+      facts: [],
+      image: {
+        webp: "/images/bucket-list/tule-elk-bull-point-reyes.webp",
+        jpeg: "/images/bucket-list/tule-elk-bull-point-reyes.jpg",
+        alt: "A bull elk with large antlers standing in dry coastal scrub at Point Reyes, California",
+        width: 1600,
+        height: 1518,
+        focus: "center 38%"
+      },
+      credit: {
+        author: "Krunal Desai",
+        authorUrl: "https://commons.wikimedia.org/wiki/User:KrunalPDesai",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Tule_elk_bull_with_fully-grown_antlers.jpg"
+      }
+    },
+    {
+      name: "Go on an archery hunt",
+      city: "",
+      category: "Hunt",
+      status: "Not yet",
+      dateDone: "",
+      notes: "",
+      tagline: "Not a rifle season. A hunt with a bow.",
+      facts: [],
+      image: {
+        webp: "/images/bucket-list/hunting-compound-bow-quiver.webp",
+        jpeg: "/images/bucket-list/hunting-compound-bow-quiver.jpg",
+        alt: "A camouflage hunting compound bow with a mounted quiver of arrows, laid on a pale cloth",
+        width: 1600,
+        height: 1200,
+        focus: "center"
+      },
+      credit: {
+        author: "Micron67",
+        authorUrl: "https://commons.wikimedia.org/wiki/User:Micron67",
+        license: "CC BY-SA 4.0",
+        licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/",
+        sourceUrl: "https://commons.wikimedia.org/wiki/File:Jagd-Compound-Bogen_mit_K%C3%B6cher_und_Jagdpfeilen.jpg"
       }
     }
   ];
