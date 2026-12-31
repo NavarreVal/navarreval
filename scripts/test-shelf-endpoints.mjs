@@ -49,6 +49,8 @@ describe("shelf endpoints", () => {
     assert.match(files.privacy, /mailto:info@NavarreVal.com/);
     assert.match(files.privacy, /xAI/);
     assert.match(files.privacy, /Slack/);
+    assert.match(files.privacy, /Gmail/);
+    assert.match(files.privacy, /Drive/);
     assert.equal(files.privacy.includes("fonts.googleapis.com"), false);
     assert.equal(files.privacy.includes("googletagmanager"), false);
   });
